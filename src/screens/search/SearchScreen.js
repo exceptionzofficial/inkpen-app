@@ -4,10 +4,12 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
 const SearchScreen = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
 
@@ -24,27 +26,27 @@ const SearchScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={isDark ? theme.card : theme.background} />
 
       {/* Modern Search Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: theme.card }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Icon name="arrow-left" size={24} color="#000" />
+          <Icon name="arrow-left" size={24} color={theme.textPrimary} />
         </TouchableOpacity>
-        <View style={styles.searchBar}>
-          <Icon name="magnify" size={22} color="#888" />
+        <View style={[styles.searchBar, { backgroundColor: theme.surfaceLight }]}>
+          <Icon name="magnify" size={22} color={theme.textSecondary} />
           <TextInput
-            style={styles.input}
+            style={[styles.input, { color: theme.textPrimary }]}
             placeholder="Search Marketplace"
-            placeholderTextColor="#888"
+            placeholderTextColor={theme.textTertiary}
             value={query}
             onChangeText={handleSearch}
             autoFocus
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => handleSearch('')}>
-              <Icon name="close-circle" size={20} color="#CCC" />
+              <Icon name="close-circle" size={20} color={theme.textTertiary} />
             </TouchableOpacity>
           )}
         </View>
@@ -53,20 +55,20 @@ const SearchScreen = ({ navigation }) => {
       <ScrollView showsVerticalScrollIndicator={false}>
         {query.length === 0 ? (
           <View style={styles.emptyContent}>
-             <Text style={styles.sectionTitle}>Recent Searches</Text>
+             <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Recent Searches</Text>
              {['Mobile App Kit', 'Landing Page', 'Icon Pack', 'Logo Template'].map((item, i) => (
-               <TouchableOpacity key={i} style={styles.recentItem} onPress={() => handleSearch(item)}>
-                 <Icon name="history" size={22} color="#AAA" />
-                 <Text style={styles.recentText}>{item}</Text>
-                 <Icon name="chevron-right" size={20} color="#EEE" style={{ marginLeft: 'auto' }} />
+                <TouchableOpacity key={i} style={[styles.recentItem, { borderBottomColor: theme.divider }]} onPress={() => handleSearch(item)}>
+                 <Icon name="history" size={22} color={theme.textTertiary} />
+                 <Text style={[styles.recentText, { color: theme.textSecondary }]}>{item}</Text>
+                 <Icon name="chevron-right" size={20} color={theme.divider} style={{ marginLeft: 'auto' }} />
                </TouchableOpacity>
              ))}
              
-             <Text style={[styles.sectionTitle, { marginTop: 40 }]}>Suggested for you</Text>
+             <Text style={[styles.sectionTitle, { marginTop: 40, color: theme.textPrimary }]}>Suggested for you</Text>
              <View style={styles.suggestionGrid}>
                 {['Apps', 'Webs', 'Logos', 'UI Kits'].map((cat, i) => (
-                  <TouchableOpacity key={i} style={styles.suggestTag}>
-                    <Text style={styles.suggestText}>{cat}</Text>
+                   <TouchableOpacity key={i} style={[styles.suggestTag, { backgroundColor: theme.surfaceLight }]}>
+                    <Text style={[styles.suggestText, { color: theme.textSecondary }]}>{cat}</Text>
                   </TouchableOpacity>
                 ))}
              </View>
@@ -76,22 +78,22 @@ const SearchScreen = ({ navigation }) => {
             {results.map(p => (
               <TouchableOpacity 
                 key={p.id} 
-                style={styles.resultItem}
+                style={[styles.resultItem, { borderBottomColor: theme.divider }]}
                 onPress={() => navigation.navigate('ProductDetail', { product: p })}
               >
-                <Image source={{ uri: p.image }} style={styles.resultImg} />
+                <Image source={{ uri: p.image }} style={[styles.resultImg, { backgroundColor: theme.surfaceLight }]} />
                 <View style={styles.resultInfo}>
-                  <Text style={styles.resultName}>{p.name}</Text>
-                  <Text style={styles.resultPrice}>₹{p.price?.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.resultName, { color: theme.textPrimary }]}>{p.name}</Text>
+                  <Text style={[styles.resultPrice, { color: theme.primary }]}>₹{p.price?.toLocaleString('en-IN')}</Text>
                 </View>
-                <Icon name="chevron-right" size={24} color="#EEE" />
+                <Icon name="chevron-right" size={24} color={theme.divider} />
               </TouchableOpacity>
             ))}
             {results.length === 0 && (
               <View style={styles.noResults}>
-                <Icon name="magnify-close" size={80} color="#F5F6FA" />
-                <Text style={styles.noResultsText}>No results found for "{query}"</Text>
-                <Text style={styles.noResultsSub}>Try a different keyword or category</Text>
+                <Icon name="magnify-close" size={80} color={theme.surfaceLight} />
+                <Text style={[styles.noResultsText, { color: theme.textPrimary }]}>No results found for "{query}"</Text>
+                <Text style={[styles.noResultsSub, { color: theme.textSecondary }]}>Try a different keyword or category</Text>
               </View>
             )}
           </View>

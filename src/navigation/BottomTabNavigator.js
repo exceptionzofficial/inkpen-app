@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, Platform, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../constants';
 
@@ -10,16 +11,29 @@ import CustomProjectScreen from '../screens/custom/CustomProjectScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import ChatScreen from '../screens/chat/ChatScreen';
 
+import { useTheme } from '../context/ThemeContext';
+
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
+  const { theme, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.textSecondary,
+        tabBarStyle: [
+          styles.tabBar, 
+          { 
+            backgroundColor: theme.card, 
+            shadowColor: isDark ? '#000' : '#000',
+            height: (Platform.OS === 'ios' ? 88 : 65) + insets.bottom,
+            paddingBottom: insets.bottom > 0 ? insets.bottom : 10,
+          }
+        ],
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.textSecondary,
         tabBarShowLabel: true,
         tabBarLabelStyle: styles.tabBarLabel,
       })}>
@@ -45,7 +59,7 @@ const BottomTabNavigator = () => {
         options={{ 
           tabBarLabel: '',
           tabBarIcon: ({ focused }) => (
-            <View style={styles.addButton}>
+            <View style={[styles.addButton, { backgroundColor: theme.primary }]}>
               <Icon name="plus" size={30} color="#FFF" />
             </View>
           )
@@ -74,9 +88,7 @@ const BottomTabNavigator = () => {
 const styles = StyleSheet.create({
   tabBar: {
     backgroundColor: '#FFF',
-    height: Platform.OS === 'ios' ? 90 : 70,
-    paddingBottom: Platform.OS === 'ios' ? 30 : 10,
-    paddingTop: 10,
+    paddingTop: 12,
     borderTopWidth: 0,
     elevation: 20,
     shadowColor: '#000',
@@ -85,21 +97,20 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     borderTopLeftRadius: 25,
     borderTopRightRadius: 25,
-    position: 'absolute',
   },
   tabBarLabel: {
     fontSize: 10,
-    fontWeight: '600',
-    marginBottom: 5,
+    fontWeight: '700',
+    marginBottom: 4,
   },
   addButton: {
-    width: 60,
-    height: 45,
+    width: 58,
+    height: 44,
     backgroundColor: COLORS.primary,
-    borderRadius: 15,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: -5,
+    marginTop: -8,
   }
 });
 

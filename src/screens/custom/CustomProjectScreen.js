@@ -4,30 +4,32 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 
 const CustomProjectScreen = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
   const [published, setPublished] = useState(false);
 
   if (published) {
     return (
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+        <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={isDark ? theme.card : theme.background} />
         <View style={styles.successContent}>
-          <View style={styles.successImageWrapper}>
+          <View style={[styles.successImageWrapper, { backgroundColor: theme.surfaceLight, borderRadius: 100 }]}>
             <Image 
               source={require('../../assets/logo.png')} 
               style={styles.successLogo}
             />
           </View>
           
-          <Text style={styles.successTitle}>Product Published!</Text>
-          <Text style={styles.successSub}>
+          <Text style={[styles.successTitle, { color: theme.textPrimary }]}>Product Published!</Text>
+          <Text style={[styles.successSub, { color: theme.textSecondary }]}>
             Your product has been successfully published, to is your
           </Text>
 
           <TouchableOpacity 
-            style={styles.viewProfileBtn}
+            style={[styles.viewProfileBtn, { backgroundColor: '#388E3C' }]}
             onPress={() => {
               setPublished(false);
               navigation.navigate('Profile');
@@ -41,29 +43,29 @@ const CustomProjectScreen = ({ navigation }) => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={isDark ? theme.card : theme.background} />
+      <View style={[styles.header, { backgroundColor: theme.card }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-           <Icon name="arrow-left" size={24} color="#000" />
+           <Icon name="arrow-left" size={24} color={theme.textPrimary} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.emptyContent}>
-        <View style={styles.emptyImageWrapper}>
+        <View style={[styles.emptyImageWrapper, { backgroundColor: theme.surfaceLight }]}>
           <Image 
             source={require('../../assets/logo.png')} 
             style={styles.emptyLogo}
           />
         </View>
         
-        <Text style={styles.emptyTitle}>No Products Yet!</Text>
-        <Text style={styles.emptySub}>
+        <Text style={[styles.emptyTitle, { color: theme.textPrimary }]}>No Products Yet!</Text>
+        <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
           Start creating and be the first st to publish a product.
         </Text>
 
         <TouchableOpacity 
-          style={styles.publishBtn}
+          style={[styles.publishBtn, { backgroundColor: theme.primary, shadowColor: theme.primary }]}
           onPress={() => setPublished(true)}
         >
           <Text style={styles.publishBtnText}>Publish Your Product</Text>

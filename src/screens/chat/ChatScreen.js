@@ -4,9 +4,11 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 
 const ChatScreen = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
   const [search, setSearch] = useState('');
 
   const chats = [
@@ -45,40 +47,41 @@ const ChatScreen = ({ navigation }) => {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={isDark ? theme.card : theme.background} />
       
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Messages</Text>
+      <View style={[styles.header, { backgroundColor: theme.card }]}>
+        <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Messages</Text>
         <TouchableOpacity style={styles.moreBtn}>
-          <Icon name="dots-vertical" size={24} color="#000" />
+          <Icon name="dots-vertical" size={24} color={theme.textPrimary} />
         </TouchableOpacity>
       </View>
 
-      <View style={styles.searchSection}>
-        <Icon name="magnify" size={22} color="#888" style={styles.searchIcon} />
+      <View style={[styles.searchSection, { backgroundColor: theme.surfaceLight }]}>
+        <Icon name="magnify" size={22} color={theme.textSecondary} style={styles.searchIcon} />
         <TextInput 
           placeholder="Search chats" 
+          placeholderTextColor={theme.textTertiary}
           value={search}
           onChangeText={setSearch}
-          style={styles.searchInput}
+          style={[styles.searchInput, { color: theme.textPrimary }]}
         />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.chatList}>
           {chats.map(chat => (
-            <TouchableOpacity key={chat.id} style={styles.chatRow}>
-              <Image source={{ uri: chat.avatar }} style={styles.avatar} />
+            <TouchableOpacity key={chat.id} style={[styles.chatRow, { borderBottomColor: theme.divider }]}>
+              <Image source={{ uri: chat.avatar }} style={[styles.avatar, { backgroundColor: theme.surfaceLight }]} />
               <View style={styles.chatInfo}>
                 <View style={styles.chatHeader}>
-                  <Text style={styles.chatName}>{chat.name}</Text>
-                  <Text style={styles.chatTime}>{chat.time}</Text>
+                  <Text style={[styles.chatName, { color: theme.textPrimary }]}>{chat.name}</Text>
+                  <Text style={[styles.chatTime, { color: theme.textTertiary }]}>{chat.time}</Text>
                 </View>
                 <View style={styles.chatFooter}>
-                  <Text style={styles.lastMsg} numberOfLines={1}>{chat.lastMsg}</Text>
+                  <Text style={[styles.lastMsg, { color: theme.textSecondary }]} numberOfLines={1}>{chat.lastMsg}</Text>
                   {chat.unread > 0 && (
-                    <View style={styles.unreadBadge}>
+                    <View style={[styles.unreadBadge, { backgroundColor: theme.primary }]}>
                       <Text style={styles.unreadText}>{chat.unread}</Text>
                     </View>
                   )}

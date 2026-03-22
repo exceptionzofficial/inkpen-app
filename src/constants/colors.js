@@ -5,40 +5,38 @@ export const COLORS = {
   secondary: '#43A047', // Success Green
   white: '#FFFFFF',
   black: '#000000',
-  
-  // Backgrounds
+  star: '#FFC107', 
+  success: '#2E7D32',
+  warning: '#FFC107',
+  error: '#D32F2F',
+};
+
+export const LIGHT_THEME = {
+  ...COLORS,
   background: '#F8F9FE', // Very light lavender/white
   card: '#FFFFFF',
   surface: '#FFFFFF',
   surfaceLight: '#F1F3F4',
-  darkBg: '#121212',
-
-  // Text
   textPrimary: '#1A1A1B', // Almost black
   textSecondary: '#666C7E', // Soft gray
   textTertiary: '#9EA3B0',
-  link: '#3D5AFE',
-
-  // Category Colors (from Figma)
-  catApps: '#2196F3',
-  catWebsites: '#FF4081',
-  catLogos: '#7C4DFF',
-  catGraphics: '#FF5252',
-  catAutomation: '#FFAB40',
-
-  // Status
-  success: '#2E7D32',
-  warning: '#FFC107',
-  error: '#D32F2F',
-
-  // Misc
-  star: '#FFC107', 
   border: '#E0E0E0',
   divider: '#F1F1F1',
+  overlay: 'rgba(0,0,0,0.05)',
+};
 
-  // Shadow/Overlay
-  overlay: 'rgba(0,0,0,0.4)',
-  gradientBanner: ['#121212', 'rgba(18,18,18,0.8)'],
+export const DARK_THEME = {
+  ...COLORS,
+  background: '#121212',
+  card: '#1E1E1E',
+  surface: '#1E1E1E',
+  surfaceLight: '#2C2C2C',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#B0B3B8',
+  textTertiary: '#8E9196',
+  border: '#333333',
+  divider: '#2C2B2B',
+  overlay: 'rgba(255,255,255,0.05)',
 };
 
 

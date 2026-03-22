@@ -12,11 +12,13 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 
 const { width } = Dimensions.get('window');
 
 const ProductDetailScreen = ({ route, navigation }) => {
+  const { theme, isDark } = useTheme();
   const { product } = route.params;
   const [activeTab, setActiveTab] = useState('Details');
 
@@ -34,20 +36,20 @@ const ProductDetailScreen = ({ route, navigation }) => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={isDark ? theme.card : theme.background} />
       
       {/* PlayStore Style Top Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: theme.card }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
-          <Icon name="arrow-left" size={26} color="#444" />
+          <Icon name="arrow-left" size={26} color={theme.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerRight}>
           <TouchableOpacity style={styles.headerBtn}>
-            <Icon name="magnify" size={26} color="#444" />
+            <Icon name="magnify" size={26} color={theme.textPrimary} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.headerBtn}>
-            <Icon name="dots-vertical" size={26} color="#444" />
+            <Icon name="dots-vertical" size={26} color={theme.textPrimary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -55,10 +57,10 @@ const ProductDetailScreen = ({ route, navigation }) => {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
         {/* PlayStore Hero Section */}
         <View style={styles.heroSection}>
-          <Image source={{ uri: product.image }} style={styles.appIcon} />
+          <Image source={{ uri: product.image }} style={[styles.appIcon, { backgroundColor: theme.surfaceLight }]} />
           <View style={styles.heroInfo}>
-            <Text style={styles.productTitle}>{product.name}</Text>
-            <Text style={styles.sellerName}>{product.seller?.name || 'Pro Digital Studio'}</Text>
+            <Text style={[styles.productTitle, { color: theme.textPrimary }]}>{product.name}</Text>
+            <Text style={[styles.sellerName, { color: theme.primary }]}>{product.seller?.name || 'Pro Digital Studio'}</Text>
           </View>
         </View>
 
@@ -66,43 +68,43 @@ const ProductDetailScreen = ({ route, navigation }) => {
         <View style={styles.statsBar}>
           <View style={styles.statItem}>
             <View style={styles.statTop}>
-               <Text style={styles.statValue}>{product.rating}</Text>
-               <Icon name="star" size={14} color="#000" style={{marginLeft: 2}} />
+               <Text style={[styles.statValue, { color: theme.textPrimary }]}>{product.rating}</Text>
+               <Icon name="star" size={14} color={theme.textPrimary} style={{marginLeft: 2}} />
             </View>
-            <Text style={styles.statLabel}>124 reviews</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>124 reviews</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: theme.divider }]} />
           <View style={styles.statItem}>
-             <Icon name="download-box-outline" size={22} color="#444" />
-             <Text style={styles.statLabel}>15.7 MB</Text>
+             <Icon name="download-box-outline" size={22} color={theme.textSecondary} />
+             <Text style={[styles.statLabel, { color: theme.textSecondary }]}>15.7 MB</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: theme.divider }]} />
           <View style={styles.statItem}>
-             <View style={styles.tagBox}>
-                <Text style={styles.tagText}>Verified</Text>
+             <View style={[styles.tagBox, { borderColor: theme.textSecondary }]}>
+                <Text style={[styles.tagText, { color: theme.textSecondary }]}>Verified</Text>
              </View>
-             <Text style={styles.statLabel}>Safe & Secure</Text>
+             <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Safe & Secure</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: theme.divider }]} />
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>500+</Text>
-            <Text style={styles.statLabel}>Sales</Text>
+            <Text style={[styles.statValue, { color: theme.textPrimary }]}>500+</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Sales</Text>
           </View>
         </View>
 
         {/* PlayStore Action Bar */}
         <View style={styles.actionSection}>
-           <TouchableOpacity style={styles.buyNowBtn}>
+           <TouchableOpacity style={[styles.buyNowBtn, { backgroundColor: theme.primary }]}>
              <Text style={styles.buyNowText}>
                Buy Now • {typeof product.price === 'number' ? `₹${product.price.toLocaleString('en-IN')}` : product.price}
              </Text>
            </TouchableOpacity>
-           <TouchableOpacity style={styles.addToCartBtn}>
-             <Text style={styles.addToCartText}>Add to cart</Text>
+           <TouchableOpacity style={[styles.addToCartBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
+             <Text style={[styles.addToCartText, { color: theme.primary }]}>Add to cart</Text>
            </TouchableOpacity>
         </View>
         
-        <Text style={styles.installSubText}>Direct digital download available for all devices.</Text>
+        <Text style={[styles.installSubText, { color: theme.textTertiary }]}>Direct digital download available for all devices.</Text>
 
         {/* Screenshot Gallery (Horizontal Scroll) */}
         <View style={styles.gallerySection}>
@@ -117,34 +119,34 @@ const ProductDetailScreen = ({ route, navigation }) => {
         </View>
 
         {/* PlayStore "About this app" */}
-        <TouchableOpacity style={styles.infoRow}>
+        <TouchableOpacity style={[styles.infoRow, { borderTopColor: theme.divider }]}>
           <View style={styles.infoLeft}>
-             <Text style={styles.infoTitle}>About this asset</Text>
-             <Text style={styles.infoDesc} numberOfLines={2}>
+             <Text style={[styles.infoTitle, { color: theme.textPrimary }]}>About this asset</Text>
+             <Text style={[styles.infoDesc, { color: theme.textSecondary }]} numberOfLines={2}>
                Premium UI Kit and source code for {product.name}. Includes full commercial license and documentation.
              </Text>
           </View>
-          <Icon name="arrow-right" size={24} color="#555" />
+          <Icon name="arrow-right" size={24} color={theme.textTertiary} />
         </TouchableOpacity>
 
         <View style={styles.categoryBadgeRow}>
-           <View style={styles.categoryBadge}>
-              <Text style={styles.categoryBadgeText}>Business</Text>
+           <View style={[styles.categoryBadge, { borderColor: theme.divider }]}>
+              <Text style={[styles.categoryBadgeText, { color: theme.textSecondary }]}>Business</Text>
            </View>
-           <View style={styles.categoryBadge}>
-              <Text style={styles.categoryBadgeText}>Design</Text>
+           <View style={[styles.categoryBadge, { borderColor: theme.divider }]}>
+              <Text style={[styles.categoryBadgeText, { color: theme.textSecondary }]}>Design</Text>
            </View>
         </View>
 
         {/* PlayStore "Data Safety" styled section */}
         <TouchableOpacity style={[styles.infoRow, {borderTopWidth: 0}]}>
           <View style={styles.infoLeft}>
-             <Text style={styles.infoTitle}>Source Safety</Text>
-             <Text style={styles.infoDesc}>
+             <Text style={[styles.infoTitle, { color: theme.textPrimary }]}>Source Safety</Text>
+             <Text style={[styles.infoDesc, { color: theme.textSecondary }]}>
                Verified by InkPen Studio. No malicious dependencies. Clean & optimized code.
              </Text>
           </View>
-          <Icon name="arrow-right" size={24} color="#555" />
+          <Icon name="arrow-right" size={24} color={theme.textTertiary} />
         </TouchableOpacity>
 
         {/* Ratings & Reviews */}

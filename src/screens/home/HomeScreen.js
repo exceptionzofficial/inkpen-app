@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import LottieView from 'lottie-react-native';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
@@ -35,42 +35,32 @@ const CATEGORIES = [
   {
     id: 1,
     name: 'Apps',
-    anim: require('../../assets/app.json'),
-    borderColor: '#2196F3',
+    icon: 'cellphone-link',
     bgColor: '#FFFFFF',
-    animSize: 62,
   },
   {
     id: 2,
     name: 'Websites',
-    anim: require('../../assets/website.json'),
-    borderColor: '#87CEEB',
+    icon: 'monitor',
     bgColor: '#FFFFFF',
-    animSize: 52,
   },
   {
     id: 3,
     name: 'Logos',
-    anim: require('../../assets/logo.json'),
-    borderColor: '#9C27B0',
+    icon: 'shape-outline',
     bgColor: '#FFFFFF',
-    animSize: 45,
   },
   {
     id: 4,
     name: 'Graphics',
-    anim: require('../../assets/graphics.json'),
-    borderColor: '#009688',
+    icon: 'palette-outline',
     bgColor: '#FFFFFF',
-    animSize: 45,
   },
   {
     id: 5,
     name: 'Automations',
-    anim: require('../../assets/automations.json'),
-    borderColor: '#FF5722',
+    icon: 'robot-outline',
     bgColor: '#FFFFFF',
-    animSize: 45,
   },
 ];
 
@@ -282,6 +272,7 @@ const TOP_CREATORS = [
 ];
 
 const HomeScreen = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
   const [search, setSearch] = useState('');
   const [activeBanner, setActiveBanner] = useState(0);
   const bannerRef = useRef(null);
@@ -343,8 +334,8 @@ const HomeScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={theme.background} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -357,30 +348,30 @@ const HomeScreen = ({ navigation }) => {
                 source={{ uri: 'https://i.pravatar.cc/100?u=jacob' }}
                 style={styles.avatar}
               />
-              <Text style={styles.welcomeTitle}>
+              <Text style={[styles.welcomeTitle, { color: theme.textPrimary }]}>
                 Welcome to InkPen, Jacob!
               </Text>
             </View>
             <TouchableOpacity style={styles.bellBtn}>
-              <Icon name="bell-outline" size={24} color="#000" />
+              <Icon name="bell-outline" size={24} color={theme.textPrimary} />
               <View style={styles.bellBadge} />
             </TouchableOpacity>
           </View>
 
           {/* ── Search Bar ── */}
-          <View style={styles.searchSection}>
+          <View style={[styles.searchSection, { backgroundColor: theme.surfaceLight }]}>
             <Icon
               name="magnify"
               size={20}
-              color="#999"
+              color={theme.textTertiary}
               style={styles.searchIcon}
             />
             <TextInput
               placeholder="Search"
-              placeholderTextColor="#999"
+              placeholderTextColor={theme.textTertiary}
               value={search}
               onChangeText={setSearch}
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: theme.textPrimary }]}
             />
           </View>
         </View>
@@ -403,15 +394,14 @@ const HomeScreen = ({ navigation }) => {
                 }
               }}
             >
-              <View style={[styles.catIconBox, { backgroundColor: cat.bgColor, borderColor: cat.borderColor, borderWidth: 1 }]}>
-                <LottieView
-                  source={cat.anim}
-                  autoPlay
-                  loop
-                  style={{ width: cat.animSize, height: cat.animSize }}
+              <View style={[styles.catIconBox, { backgroundColor: isDark ? theme.surfaceLight : cat.bgColor, borderColor: theme.primary, borderWidth: 1 }]}>
+                <Icon
+                  name={cat.icon}
+                  size={30}
+                  color="#43A047"
                 />
               </View>
-              <Text style={styles.catName}>{cat.name}</Text>
+              <Text style={[styles.catName, { color: theme.textSecondary }]}>{cat.name}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>

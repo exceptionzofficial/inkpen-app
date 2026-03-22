@@ -4,40 +4,41 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import LottieView from 'lottie-react-native';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
 const CategoriesScreen = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
   const [search, setSearch] = useState('');
 
   const categories = [
-    { id: 'cat_1', name: 'Apps', anim: require('../../assets/app.json'), color: '#FFFFFF', borderColor: '#2196F3', animSize: 62 },
-    { id: 'cat_2', name: 'Websites', anim: require('../../assets/website.json'), color: '#FFFFFF', borderColor: '#87CEEB', animSize: 52 },
-    { id: 'cat_3', name: 'Logos', anim: require('../../assets/logo.json'), color: '#FFFFFF', borderColor: '#9C27B0', animSize: 45 },
-    { id: 'cat_4', name: 'Graphics', anim: require('../../assets/graphics.json'), color: '#FFFFFF', borderColor: '#009688', animSize: 45 },
-    { id: 'cat_5', name: 'Automation', anim: require('../../assets/automations.json'), color: '#FFFFFF', borderColor: '#FF5722', animSize: 45 },
+    { id: 'cat_1', name: 'Apps', icon: 'cellphone-link', color: '#FFFFFF' },
+    { id: 'cat_2', name: 'Websites', icon: 'monitor', color: '#FFFFFF' },
+    { id: 'cat_3', name: 'Logos', icon: 'shape-outline', color: '#FFFFFF' },
+    { id: 'cat_4', name: 'Graphics', icon: 'palette-outline', color: '#FFFFFF' },
+    { id: 'cat_5', name: 'Automation', icon: 'robot-outline', color: '#FFFFFF' },
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={theme.background} />
 
       {/* Simplified Header */}
       <View style={styles.header}>
         <View style={styles.headerRow}>
-          <View style={styles.searchSection}>
-            <Icon name="magnify" size={22} color="#999" style={styles.searchIcon} />
+          <View style={[styles.searchSection, { backgroundColor: theme.surfaceLight }]}>
+            <Icon name="magnify" size={22} color={theme.textTertiary} style={styles.searchIcon} />
             <TextInput
               placeholder="Search Marketplace"
-              placeholderTextColor="#999"
+              placeholderTextColor={theme.textTertiary}
               value={search}
               onChangeText={setSearch}
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: theme.textPrimary }]}
             />
           </View>
           <TouchableOpacity style={styles.bellBtn}>
-            <Icon name="bell-outline" size={26} color="#000" />
+            <Icon name="bell-outline" size={26} color={theme.textPrimary} />
             <View style={styles.bellBadge} />
           </TouchableOpacity>
         </View>
@@ -58,21 +59,20 @@ const CategoriesScreen = ({ navigation }) => {
                 }
               }}
             >
-              <View style={[styles.catIconBox, { backgroundColor: cat.color, borderColor: cat.borderColor, borderWidth: 1 }]}>
-                <LottieView
-                  source={cat.anim}
-                  autoPlay
-                  loop
-                  style={{ width: cat.animSize, height: cat.animSize }}
+              <View style={[styles.catIconBox, { backgroundColor: isDark ? theme.surfaceLight : cat.color, borderColor: theme.primary, borderWidth: 1 }]}>
+                <Icon
+                  name={cat.icon}
+                  size={30}
+                  color="#43A047"
                 />
               </View>
-              <Text style={styles.catName}>{cat.name}</Text>
+              <Text style={[styles.catName, { color: theme.textSecondary }]}>{cat.name}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Featured Products</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Featured Products</Text>
           <TouchableOpacity><Text style={styles.moreLink}>More {'>'}</Text></TouchableOpacity>
         </View>
 
@@ -81,17 +81,17 @@ const CategoriesScreen = ({ navigation }) => {
           {PRODUCTS.map(p => (
             <TouchableOpacity
               key={p.id}
-              style={styles.productRow}
+              style={[styles.productRow, { backgroundColor: theme.card, borderColor: theme.border }]}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}
             >
-              <Image source={{ uri: p.image }} style={styles.productImg} />
+              <Image source={{ uri: p.image }} style={[styles.productImg, { backgroundColor: theme.surfaceLight }]} />
               <View style={styles.productInfo}>
-                <Text style={styles.pName}>{p.name}</Text>
+                <Text style={[styles.pName, { color: theme.textPrimary }]}>{p.name}</Text>
                 <View style={styles.pMeta}>
-                  <Text style={styles.pPrice}>₹{p.price?.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.pPrice, { color: theme.primary }]}>₹{p.price?.toLocaleString('en-IN')}</Text>
                   <View style={styles.pRating}>
                     <Icon name="star" size={14} color="#FFC107" />
-                    <Text style={styles.pRatingText}>{p.rating}</Text>
+                    <Text style={[styles.pRatingText, { color: theme.textPrimary }]}>{p.rating}</Text>
                   </View>
                 </View>
               </View>

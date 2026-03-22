@@ -4,10 +4,12 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
 const CategoryDetailScreen = ({ route, navigation }) => {
+  const { theme, isDark } = useTheme();
   const { category } = route.params;
   const [selectedSub, setSelectedSub] = useState('all');
 
@@ -15,20 +17,20 @@ const CategoryDetailScreen = ({ route, navigation }) => {
   const filtered = selectedSub === 'all' ? catProducts : catProducts.filter(p => p.subcategoryId === selectedSub);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={isDark ? theme.card : theme.background} />
       
       {/* Premium Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Icon name="arrow-left" size={24} color="#000" />
+          <Icon name="arrow-left" size={24} color={theme.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
-          <Text style={styles.headerTitle}>{category.name}</Text>
-          <Text style={styles.productCount}>{category.productCount} assets available</Text>
+          <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>{category.name}</Text>
+          <Text style={[styles.productCount, { color: theme.textSecondary }]}>{category.productCount} assets available</Text>
         </View>
         <TouchableOpacity style={styles.searchBtn} onPress={() => navigation.navigate('Search')}>
-          <Icon name="magnify" size={24} color="#000" />
+          <Icon name="magnify" size={24} color={theme.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -45,18 +47,18 @@ const CategoryDetailScreen = ({ route, navigation }) => {
         <View style={styles.filterSection}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.subScroll}>
             <TouchableOpacity 
-              style={[styles.subChip, selectedSub === 'all' && styles.subChipActive]} 
+              style={[styles.subChip, { backgroundColor: selectedSub === 'all' ? theme.primary : theme.surfaceLight }]} 
               onPress={() => setSelectedSub('all')}
             >
-              <Text style={[styles.subText, selectedSub === 'all' && styles.subTextActive]}>All</Text>
+              <Text style={[styles.subText, { color: selectedSub === 'all' ? '#FFF' : theme.textSecondary }]}>All</Text>
             </TouchableOpacity>
             {category.subcategories && category.subcategories.map(sub => (
               <TouchableOpacity 
                   key={sub.id} 
-                  style={[styles.subChip, selectedSub === sub.id && styles.subChipActive]}
+                  style={[styles.subChip, { backgroundColor: selectedSub === sub.id ? theme.primary : theme.surfaceLight }]}
                   onPress={() => setSelectedSub(sub.id)}
               >
-                <Text style={[styles.subText, selectedSub === sub.id && styles.subTextActive]}>{sub.name}</Text>
+                <Text style={[styles.subText, { color: selectedSub === sub.id ? '#FFF' : theme.textSecondary }]}>{sub.name}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -67,17 +69,17 @@ const CategoryDetailScreen = ({ route, navigation }) => {
           {filtered.map(p => (
             <TouchableOpacity 
               key={p.id} 
-              style={styles.pCard}
+              style={[styles.pCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}
             >
               <Image source={{ uri: p.image }} style={styles.pImg} />
               <View style={styles.pBody}>
-                <Text style={styles.pName} numberOfLines={1}>{p.name}</Text>
+                <Text style={[styles.pName, { color: theme.textPrimary }]} numberOfLines={1}>{p.name}</Text>
                 <View style={styles.pFooter}>
-                  <Text style={styles.pPrice}>₹{p.price?.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.pPrice, { color: theme.primary }]}>₹{p.price?.toLocaleString('en-IN')}</Text>
                   <View style={styles.pRating}>
                     <Icon name="star" size={14} color="#FFC107" />
-                    <Text style={styles.pRatingText}>{p.rating}</Text>
+                    <Text style={[styles.pRatingText, { color: theme.textPrimary }]}>{p.rating}</Text>
                   </View>
                 </View>
               </View>

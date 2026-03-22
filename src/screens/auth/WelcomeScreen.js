@@ -8,15 +8,18 @@ import {
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 
 const WelcomeScreen = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
+
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#121212" />
+    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? theme.background : '#121212' }]}>
+      <StatusBar barStyle="light-content" backgroundColor={isDark ? theme.background : "#121212"} />
       <View style={styles.content}>
         <View style={styles.logoWrapper}>
-          <View style={styles.glow} />
+          <View style={[styles.glow, { backgroundColor: theme.primary }]} />
           <Image
             source={require('../../assets/splash.jpeg')}
             style={styles.logo}
@@ -25,23 +28,23 @@ const WelcomeScreen = ({ navigation }) => {
 
         <View style={styles.titleWrapper}>
           <Text style={styles.title}>InkPen</Text>
-          <Text style={styles.subtitle}>Create · Build · Sell</Text>
+          <Text style={[styles.subtitle, { color: isDark ? theme.textSecondary : '#AAA' }]}>Create · Build · Sell</Text>
         </View>
 
         <TouchableOpacity
-          style={styles.button}
+          style={[styles.button, { backgroundColor: theme.primary }]}
           onPress={() => navigation.navigate('MainTabs')}
         >
           <Text style={styles.buttonText}>Get Started</Text>
         </TouchableOpacity>
 
         <View style={styles.footer}>
-          <TouchableOpacity><Text style={styles.footerLink}>Sign Up</Text></TouchableOpacity>
-          <View style={styles.dot} />
-          <TouchableOpacity><Text style={styles.footerLink}>Log in</Text></TouchableOpacity>
-          <View style={styles.dot} />
+          <TouchableOpacity><Text style={[styles.footerLink, { color: isDark ? theme.textTertiary : '#888' }]}>Sign Up</Text></TouchableOpacity>
+          <View style={[styles.dot, { backgroundColor: isDark ? theme.divider : '#333' }]} />
+          <TouchableOpacity><Text style={[styles.footerLink, { color: isDark ? theme.textTertiary : '#888' }]}>Log in</Text></TouchableOpacity>
+          <View style={[styles.dot, { backgroundColor: isDark ? theme.divider : '#333' }]} />
           <TouchableOpacity onPress={() => navigation.navigate('MainTabs')}>
-            <Text style={styles.footerLink}>Skip</Text>
+            <Text style={[styles.footerLink, { color: isDark ? theme.textTertiary : '#888' }]}>Skip</Text>
           </TouchableOpacity>
         </View>
       </View>

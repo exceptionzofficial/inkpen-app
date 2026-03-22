@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS } from '../../constants';
 
 const INDUSTRIES = [
@@ -181,53 +182,55 @@ const INDUSTRIES = [
 ];
 
 const MobileAppCategoriesScreen = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
+
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={theme.background} />
 
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Icon name="arrow-left" size={24} color="#000" />
+          <Icon name="arrow-left" size={24} color={theme.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Mobile App Industries</Text>
+        <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Mobile App Industries</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.introBox}>
-          <Text style={styles.introTitle}>Choose Your Industry</Text>
-          <Text style={styles.introDesc}>
+          <Text style={[styles.introTitle, { color: theme.textPrimary }]}>Choose Your Industry</Text>
+          <Text style={[styles.introDesc, { color: theme.textSecondary }]}>
             Discover specialized app solutions tailored for your business niche.
           </Text>
         </View>
 
         {INDUSTRIES.map((industry) => (
-          <View key={industry.id} style={styles.industryCard}>
+          <View key={industry.id} style={[styles.industryCard, { backgroundColor: theme.card }]}>
             <View style={styles.cardHeader}>
-              <View style={styles.iconBox}>
-                <Icon name={industry.icon} size={24} color={COLORS.primary} />
+              <View style={[styles.iconBox, { backgroundColor: isDark ? theme.surfaceLight : '#F0F4FF' }]}>
+                <Icon name={industry.icon} size={24} color={theme.primary} />
               </View>
-              <Text style={styles.cardTitle}>{industry.name}</Text>
+              <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>{industry.name}</Text>
             </View>
 
             <View style={styles.appsList}>
               {industry.apps.map((app, index) => (
                 <View key={index} style={styles.appItem}>
                   <Icon name="check-circle-outline" size={16} color="#4CAF50" style={styles.checkIcon} />
-                  <Text style={styles.appText}>{app}</Text>
+                  <Text style={[styles.appText, { color: theme.textSecondary }]}>{app}</Text>
                 </View>
               ))}
             </View>
 
-            <TouchableOpacity style={styles.viewAppsBtn}>
-              <Text style={styles.viewAppsText}>View Marketplace Assets</Text>
-              <Icon name="chevron-right" size={18} color={COLORS.primary} />
+            <TouchableOpacity style={[styles.viewAppsBtn, { borderTopColor: theme.border }]}>
+              <Text style={[styles.viewAppsText, { color: theme.primary }]}>View Marketplace Assets</Text>
+              <Icon name="chevron-right" size={18} color={theme.primary} />
             </TouchableOpacity>
           </View>
         ))}
 
-        <TouchableOpacity style={styles.customRequestBox}>
+        <TouchableOpacity style={[styles.customRequestBox, { backgroundColor: theme.primary }]}>
           <Icon name="rocket-launch" size={32} color="#FFF" />
           <View style={styles.customRequestTextCol}>
             <Text style={styles.customTitle}>Don't see your niche?</Text>

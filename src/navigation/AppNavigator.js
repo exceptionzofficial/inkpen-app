@@ -7,20 +7,23 @@ import BottomTabNavigator from './BottomTabNavigator';
 import CategoryDetailScreen from '../screens/category/CategoryDetailScreen';
 import ProductDetailScreen from '../screens/product/ProductDetailScreen';
 import SearchScreen from '../screens/search/SearchScreen';
+import MobileAppCategoriesScreen from '../screens/category/MobileAppCategoriesScreen';
 
 import WelcomeScreen from '../screens/auth/WelcomeScreen';
-import MobileAppCategoriesScreen from '../screens/category/MobileAppCategoriesScreen';
+import { useTheme } from '../context/ThemeContext';
 
 const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
+  const { theme } = useTheme();
+  
   return (
     <NavigationContainer>
       <Stack.Navigator
         initialRouteName="Welcome"
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: COLORS.background },
+          contentStyle: { backgroundColor: theme.background },
           animation: 'slide_from_right',
         }}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
