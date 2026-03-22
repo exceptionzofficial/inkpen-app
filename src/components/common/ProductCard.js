@@ -26,7 +26,7 @@ const ProductCard = ({ product, onPress, style, horizontal = false }) => {
             <Text style={styles.ratingNum}>{product.rating}</Text>
             <Text style={styles.reviewText}> (48 sales)</Text>
           </View>
-          <Text style={styles.priceValue}>${product.price / 1000}</Text>
+          <Text style={styles.priceValue}>₹{product.price?.toLocaleString('en-IN')}</Text>
         </View>
         <Icon name="chevron-right" size={24} color="#EEE" />
       </TouchableOpacity>
@@ -46,7 +46,7 @@ const ProductCard = ({ product, onPress, style, horizontal = false }) => {
           {product.name}
         </Text>
         <View style={styles.footer}>
-          <Text style={styles.priceValue}>${product.price / 1000}</Text>
+          <Text style={styles.priceValue}>₹{product.price?.toLocaleString('en-IN')}</Text>
           <View style={styles.ratingBox}>
             <Icon name="star" size={12} color="#FFC107" />
             <Text style={styles.ratingText}>{product.rating}</Text>

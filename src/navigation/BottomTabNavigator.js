@@ -28,7 +28,7 @@ const BottomTabNavigator = () => {
         component={HomeScreen} 
         options={{ 
           tabBarLabel: 'Home',
-          tabBarIcon: ({ color }) => <Icon name="home" size={24} color={color} />
+          tabBarIcon: ({ color }) => <Icon name="home-outline" size={24} color={color} />
         }} 
       />
       <Tab.Screen 
@@ -36,7 +36,7 @@ const BottomTabNavigator = () => {
         component={CategoriesScreen} 
         options={{ 
           tabBarLabel: 'Marketplace',
-          tabBarIcon: ({ color }) => <Icon name="shopping" size={24} color={color} />
+          tabBarIcon: ({ color }) => <Icon name="store-outline" size={24} color={color} />
         }} 
       />
       <Tab.Screen 
@@ -56,7 +56,7 @@ const BottomTabNavigator = () => {
         component={ChatScreen} 
         options={{ 
           tabBarLabel: 'Chat',
-          tabBarIcon: ({ color }) => <Icon name="chat-processing" size={24} color={color} />
+          tabBarIcon: ({ color }) => <Icon name="chat-outline" size={24} color={color} />
         }} 
       />
       <Tab.Screen 
@@ -64,7 +64,7 @@ const BottomTabNavigator = () => {
         component={ProfileScreen} 
         options={{ 
           tabBarLabel: 'Profile',
-          tabBarIcon: ({ focused, color }) => <Icon name="account" size={24} color={color} />
+          tabBarIcon: ({ focused, color }) => <Icon name="account-outline" size={24} color={color} />
         }} 
       />
     </Tab.Navigator>

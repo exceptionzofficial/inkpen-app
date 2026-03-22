@@ -82,7 +82,7 @@ const SearchScreen = ({ navigation }) => {
                 <Image source={{ uri: p.image }} style={styles.resultImg} />
                 <View style={styles.resultInfo}>
                   <Text style={styles.resultName}>{p.name}</Text>
-                  <Text style={styles.resultPrice}>${p.price / 1000}</Text>
+                  <Text style={styles.resultPrice}>₹{p.price?.toLocaleString('en-IN')}</Text>
                 </View>
                 <Icon name="chevron-right" size={24} color="#EEE" />
               </TouchableOpacity>

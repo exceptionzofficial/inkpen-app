@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LottieView from 'lottie-react-native';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
@@ -11,43 +12,34 @@ const CategoriesScreen = ({ navigation }) => {
   const [search, setSearch] = useState('');
 
   const categories = [
-    { id: 'cat_1', name: 'Apps', icon: 'cellphone', color: COLORS.catApps },
-    { id: 'cat_2', name: 'Websites', icon: 'web', color: COLORS.catWebsites },
-    { id: 'cat_3', name: 'Logos', icon: 'palette', color: COLORS.catLogos },
-    { id: 'cat_4', name: 'Graphics', icon: 'brush', color: COLORS.catGraphics },
-    { id: 'cat_5', name: 'Automation', icon: 'robot', color: COLORS.catAutomation },
+    { id: 'cat_1', name: 'Apps', anim: require('../../assets/app.json'), color: '#FFFFFF', borderColor: '#2196F3', animSize: 62 },
+    { id: 'cat_2', name: 'Websites', anim: require('../../assets/website.json'), color: '#FFFFFF', borderColor: '#87CEEB', animSize: 52 },
+    { id: 'cat_3', name: 'Logos', anim: require('../../assets/logo.json'), color: '#FFFFFF', borderColor: '#9C27B0', animSize: 45 },
+    { id: 'cat_4', name: 'Graphics', anim: require('../../assets/graphics.json'), color: '#FFFFFF', borderColor: '#009688', animSize: 45 },
+    { id: 'cat_5', name: 'Automation', anim: require('../../assets/automations.json'), color: '#FFFFFF', borderColor: '#FF5722', animSize: 45 },
   ];
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-      
-      {/* Header (Same as Home in Figma) */}
+
+      {/* Simplified Header */}
       <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View style={styles.userSection}>
-            <Image 
-              source={{ uri: 'https://i.pravatar.cc/100?u=jacob' }} 
-              style={styles.avatar} 
+        <View style={styles.headerRow}>
+          <View style={styles.searchSection}>
+            <Icon name="magnify" size={22} color="#999" style={styles.searchIcon} />
+            <TextInput
+              placeholder="Search Marketplace"
+              placeholderTextColor="#999"
+              value={search}
+              onChangeText={setSearch}
+              style={styles.searchInput}
             />
-            <View style={styles.welcomeTextWrapper}>
-              <Text style={styles.welcomeTitle}>Welcome to InkPen, Jacob!</Text>
-              <Text style={styles.subtitle}>Find your next digital asset</Text>
-            </View>
           </View>
           <TouchableOpacity style={styles.bellBtn}>
-            <Icon name="bell-outline" size={24} color="#000" />
+            <Icon name="bell-outline" size={26} color="#000" />
+            <View style={styles.bellBadge} />
           </TouchableOpacity>
-        </View>
-
-        <View style={styles.searchSection}>
-          <Icon name="magnify" size={22} color="#888" style={styles.searchIcon} />
-          <TextInput 
-            placeholder="Search Marketplace" 
-            value={search}
-            onChangeText={setSearch}
-            style={styles.searchInput}
-          />
         </View>
       </View>
 
@@ -55,9 +47,24 @@ const CategoriesScreen = ({ navigation }) => {
         {/* Category Grid */}
         <View style={styles.catGrid}>
           {categories.map(cat => (
-            <TouchableOpacity key={cat.id} style={styles.catCard}>
-              <View style={[styles.catIconBox, { backgroundColor: cat.color }]}>
-                <Icon name={cat.icon} size={30} color="#FFF" />
+            <TouchableOpacity
+              key={cat.id}
+              style={styles.catCard}
+              onPress={() => {
+                if (cat.name === 'Apps') {
+                  navigation.navigate('MobileAppCategories');
+                } else {
+                  navigation.navigate('CategoryDetail', { category: cat });
+                }
+              }}
+            >
+              <View style={[styles.catIconBox, { backgroundColor: cat.color, borderColor: cat.borderColor, borderWidth: 1 }]}>
+                <LottieView
+                  source={cat.anim}
+                  autoPlay
+                  loop
+                  style={{ width: cat.animSize, height: cat.animSize }}
+                />
               </View>
               <Text style={styles.catName}>{cat.name}</Text>
             </TouchableOpacity>
@@ -71,25 +78,25 @@ const CategoriesScreen = ({ navigation }) => {
 
         {/* Featured Products list */}
         <View style={styles.featuredList}>
-           {PRODUCTS.map(p => (
-             <TouchableOpacity 
-               key={p.id} 
-               style={styles.productRow}
-               onPress={() => navigation.navigate('ProductDetail', { product: p })}
-             >
-               <Image source={{ uri: p.image }} style={styles.productImg} />
-               <View style={styles.productInfo}>
-                  <Text style={styles.pName}>{p.name}</Text>
-                  <View style={styles.pMeta}>
-                     <Text style={styles.pPrice}>${p.price / 1000}</Text>
-                     <View style={styles.pRating}>
-                        <Icon name="star" size={14} color="#FFC107" />
-                        <Text style={styles.pRatingText}>{p.rating}</Text>
-                     </View>
+          {PRODUCTS.map(p => (
+            <TouchableOpacity
+              key={p.id}
+              style={styles.productRow}
+              onPress={() => navigation.navigate('ProductDetail', { product: p })}
+            >
+              <Image source={{ uri: p.image }} style={styles.productImg} />
+              <View style={styles.productInfo}>
+                <Text style={styles.pName}>{p.name}</Text>
+                <View style={styles.pMeta}>
+                  <Text style={styles.pPrice}>₹{p.price?.toLocaleString('en-IN')}</Text>
+                  <View style={styles.pRating}>
+                    <Icon name="star" size={14} color="#FFC107" />
+                    <Text style={styles.pRatingText}>{p.rating}</Text>
                   </View>
-               </View>
-             </TouchableOpacity>
-           ))}
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
         </View>
 
         <View style={{ height: 100 }} />
@@ -109,38 +116,51 @@ const styles = StyleSheet.create({
   welcomeTitle: { fontSize: 16, fontWeight: '700', color: '#000' },
   subtitle: { fontSize: 12, color: '#888', marginTop: 2 },
   bellBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  
-  searchSection: { 
-    height: 50, 
-    width: '100%', 
-    backgroundColor: '#F5F6FA', 
-    borderRadius: 15, 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    paddingHorizontal: 15 
+
+  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 15 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bellBtn: { width: 45, height: 45, alignItems: 'flex-end', justifyContent: 'center' },
+  bellBadge: {
+    position: 'absolute',
+    top: 10,
+    right: 0,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.primary,
+  },
+  searchSection: {
+    flex: 1,
+    height: 48,
+    backgroundColor: '#F5F6FA',
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    marginRight: 10
   },
   searchIcon: { marginRight: 10 },
   searchInput: { flex: 1, fontSize: 16, color: '#000' },
 
-  catGrid: { 
-    flexDirection: 'row', 
-    flexWrap: 'wrap', 
-    paddingHorizontal: 15, 
+  catGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 15,
     justifyContent: 'space-between',
     marginBottom: 20
   },
-  catCard: { 
-    width: '18%', 
-    alignItems: 'center', 
-    marginBottom: 15 
+  catCard: {
+    width: '18%',
+    alignItems: 'center',
+    marginBottom: 15
   },
-  catIconBox: { 
-    width: 60, 
-    height: 55, 
-    borderRadius: 15, 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    marginBottom: 8 
+  catIconBox: {
+    width: 60,
+    height: 55,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8
   },
   catName: { fontSize: 11, color: '#555', fontWeight: '600', textAlign: 'center' },
 
@@ -149,11 +169,11 @@ const styles = StyleSheet.create({
   moreLink: { color: '#888', fontSize: 12 },
 
   featuredList: { paddingHorizontal: 20 },
-  productRow: { 
-    flexDirection: 'row', 
-    backgroundColor: '#FFF', 
-    borderRadius: 20, 
-    padding: 12, 
+  productRow: {
+    flexDirection: 'row',
+    backgroundColor: '#FFF',
+    borderRadius: 20,
+    padding: 12,
     marginBottom: 15,
     borderWidth: 1,
     borderColor: '#F0F0F0',

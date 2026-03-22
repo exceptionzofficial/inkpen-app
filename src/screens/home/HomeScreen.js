@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,130 +10,677 @@ import {
   Dimensions,
   Animated,
   Image,
-  ImageBackground,
   TextInput,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, SIZES } from '../../constants';
-import { SearchBar, ProductCard, CategoryCard, SectionHeader } from '../../components/common';
-import {
-  MAIN_CATEGORIES,
-  BANNERS,
-  TRENDING_PRODUCTS,
-  FEATURED_PRODUCTS,
-  NEW_ARRIVALS,
-  PRODUCTS,
-} from '../../data/mockData';
-const BRAND_LOGO = require('../../assets/logo.png');
+import LottieView from 'lottie-react-native';
+import { COLORS } from '../../constants';
+import { PRODUCTS } from '../../data/mockData';
+
+const BANNER_1 = require('../../assets/banner1.jpg');
 
 const { width } = Dimensions.get('window');
+const BANNER_WIDTH = width - 40; // 20px padding on each side
+
+// Banner data — only banner1 exists, others use same image as placeholder
+const BANNERS = [
+  { id: 1, image: BANNER_1 },
+  { id: 2, image: BANNER_1 },
+  { id: 3, image: BANNER_1 },
+  { id: 4, image: BANNER_1 },
+];
+
+const CATEGORIES = [
+  {
+    id: 1,
+    name: 'Apps',
+    anim: require('../../assets/app.json'),
+    borderColor: '#2196F3',
+    bgColor: '#FFFFFF',
+    animSize: 62,
+  },
+  {
+    id: 2,
+    name: 'Websites',
+    anim: require('../../assets/website.json'),
+    borderColor: '#87CEEB',
+    bgColor: '#FFFFFF',
+    animSize: 52,
+  },
+  {
+    id: 3,
+    name: 'Logos',
+    anim: require('../../assets/logo.json'),
+    borderColor: '#9C27B0',
+    bgColor: '#FFFFFF',
+    animSize: 45,
+  },
+  {
+    id: 4,
+    name: 'Graphics',
+    anim: require('../../assets/graphics.json'),
+    borderColor: '#009688',
+    bgColor: '#FFFFFF',
+    animSize: 45,
+  },
+  {
+    id: 5,
+    name: 'Automations',
+    anim: require('../../assets/automations.json'),
+    borderColor: '#FF5722',
+    bgColor: '#FFFFFF',
+    animSize: 45,
+  },
+];
+
+const FEATURED_PRODUCTS = [
+  {
+    id: 'fp1',
+    name: 'Music App UI Kit',
+    price: 14999,
+    creator: 'CreativeWave',
+    rating: 4,
+    reviews: 48,
+    image: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'fp2',
+    name: 'Portfolio Website',
+    price: 18500,
+    creator: 'Web Craft',
+    rating: 4,
+    reviews: 48,
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'fp3',
+    name: 'Music App Pro',
+    price: 2499,
+    creator: 'AppStudio',
+    rating: 5,
+    reviews: 32,
+    image: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'fp4',
+    name: 'Dashboard Kit',
+    price: 12400,
+    creator: 'UIGeeks',
+    rating: 4,
+    reviews: 56,
+    image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=400&auto=format&fit=crop',
+  },
+];
+
+const TRENDING_NOW = [
+  {
+    id: 'tn1',
+    name: 'Fitness Tracking App',
+    price: 12999,
+    creator: 'FitTech',
+    rating: 4.8,
+    reviews: 124,
+    image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'tn2',
+    name: 'E-commerce Theme',
+    price: 8999,
+    creator: 'ShopifyMasters',
+    rating: 4.5,
+    reviews: 89,
+    image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'tn3',
+    name: 'Task Manager Pro',
+    price: 5499,
+    creator: 'ProductivityX',
+    rating: 4.7,
+    reviews: 56,
+    image: 'https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=400&auto=format&fit=crop',
+  },
+];
+
+const BUDGET_PICKS = [
+  {
+    id: 'bp1',
+    name: 'Simple Icon Pack',
+    price: 499,
+    creator: 'PixelArt',
+    rating: 4.2,
+    reviews: 210,
+    image: 'https://images.unsplash.com/photo-1614850523296-e811cf7eeea4?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'bp2',
+    name: 'Minimalist Landing Page',
+    price: 999,
+    creator: 'DesignSimplified',
+    rating: 4.4,
+    reviews: 45,
+    image: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'bp3',
+    name: 'Instagram Templates',
+    price: 299,
+    creator: 'SocialBoost',
+    rating: 4.6,
+    reviews: 130,
+    image: 'https://images.unsplash.com/photo-1611162616475-46b635cbca86?q=80&w=400&auto=format&fit=crop',
+  },
+];
+
+const RISING_CREATORS = [
+  {
+    id: 'rc1',
+    name: 'Alex Rivera',
+    handle: 'ModernUI Expert',
+    avatar: 'https://i.pravatar.cc/150?u=alex',
+  },
+  {
+    id: 'rc2',
+    name: 'Sasha Chen',
+    handle: 'Animation Guru',
+    avatar: 'https://i.pravatar.cc/150?u=sasha',
+  },
+  {
+    id: 'rc3',
+    name: 'Liam Foster',
+    handle: 'Back-end Pro',
+    avatar: 'https://i.pravatar.cc/150?u=liam',
+  },
+];
+
+const FREEBIES = [
+  {
+    id: 'fb1',
+    name: 'Free Food App Template',
+    price: 0,
+    creator: 'InkPenEx',
+    rating: 4.9,
+    reviews: 350,
+    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'fb2',
+    name: 'UI Wireframe Kit',
+    price: 0,
+    creator: 'DesignersCollective',
+    rating: 4.8,
+    reviews: 420,
+    image: 'https://images.unsplash.com/photo-1541462608141-ad4d4f94b1a7?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'fb3',
+    name: 'Vector Illustration Pack',
+    price: 0,
+    creator: 'ArtLife',
+    rating: 4.7,
+    reviews: 180,
+    image: 'https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=400&auto=format&fit=crop',
+  },
+];
+
+const RECENTLY_UPDATED = [
+  {
+    id: 'ru1',
+    name: 'CRM Dashboard v2.0',
+    price: 24500,
+    creator: 'EnterpriseDev',
+    rating: 4.9,
+    reviews: 78,
+    image: 'https://images.unsplash.com/photo-1551288049-bbbda536339a?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'ru2',
+    name: 'Crypto Exchange UI',
+    price: 32000,
+    creator: 'BlockDevs',
+    rating: 4.5,
+    reviews: 42,
+    image: 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=400&auto=format&fit=crop',
+  },
+  {
+    id: 'ru3',
+    name: 'Blog Theme (New!)',
+    price: 4500,
+    creator: 'ContentMasters',
+    rating: 4.3,
+    reviews: 24,
+    image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=400&auto=format&fit=crop',
+  },
+];
+
+const TOP_CREATORS = [
+  {
+    id: 'tc1',
+    name: "David's Design",
+    handle: 'Top UI & Flat',
+    avatar: 'https://i.pravatar.cc/150?u=david',
+  },
+  {
+    id: 'tc2',
+    name: 'PixelPerfect',
+    handle: 'Creative Studio',
+    avatar: 'https://i.pravatar.cc/150?u=pixel',
+  },
+  {
+    id: 'tc3',
+    name: 'Shara.J',
+    handle: 'Top UI Design',
+    avatar: 'https://i.pravatar.cc/150?u=shara',
+  },
+  {
+    id: 'tc4',
+    name: 'MikeArt',
+    handle: 'Illustration',
+    avatar: 'https://i.pravatar.cc/150?u=mike',
+  },
+];
 
 const HomeScreen = ({ navigation }) => {
   const [search, setSearch] = useState('');
+  const [activeBanner, setActiveBanner] = useState(0);
+  const bannerRef = useRef(null);
+  const timerRef = useRef(null);
 
-  const renderHeader = () => (
-    <View style={styles.header}>
-      <View style={styles.headerTop}>
-        <View style={styles.userSection}>
-          <Image 
-            source={{ uri: 'https://i.pravatar.cc/100?u=jacob' }} 
-            style={styles.avatar} 
-          />
-          <View style={styles.welcomeTextWrapper}>
-            <Text style={styles.welcomeTitle}>Welcome to InkPen, Jacob!</Text>
-            <Text style={styles.notificationText}>You have 3 new notifications</Text>
-          </View>
-        </View>
-        <TouchableOpacity style={styles.bellBtn}>
-          <Icon name="bell-outline" size={24} color="#000" />
-          <View style={styles.bellBadge} />
-        </TouchableOpacity>
-      </View>
+  // Auto-scroll banners every 3 seconds
+  useEffect(() => {
+    startAutoScroll();
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, []);
 
-      <View style={styles.searchSection}>
-        <Icon name="magnify" size={22} color="#888" style={styles.searchIcon} />
-        <TextInput 
-          placeholder="Search" 
-          value={search}
-          onChangeText={setSearch}
-          style={styles.searchInput}
-        />
-      </View>
-    </View>
-  );
+  const startAutoScroll = () => {
+    timerRef.current = setInterval(() => {
+      setActiveBanner(prev => {
+        const next = (prev + 1) % BANNERS.length;
+        bannerRef.current?.scrollToOffset({
+          offset: next * BANNER_WIDTH,
+          animated: true,
+        });
+        return next;
+      });
+    }, 3000);
+  };
 
-  const categories = [
-    { id: 1, name: 'Apps', icon: 'cellphone', color: '#E3F2FD', iconColor: '#2196F3' },
-    { id: 2, name: 'Websites', icon: 'web', color: '#FCE4EC', iconColor: '#FF4081' },
-    { id: 3, name: 'Logos', icon: 'palette', color: '#F3E5F5', iconColor: '#7C4DFF' },
-    { id: 4, name: 'Graphics', icon: 'brush', color: '#FFEBEE', iconColor: '#FF5252' },
-    { id: 5, name: 'Automation', icon: 'robot', color: '#FFF3E0', iconColor: '#FFAB40' },
-  ];
+  const onBannerScroll = event => {
+    const index = Math.round(
+      event.nativeEvent.contentOffset.x / BANNER_WIDTH,
+    );
+    setActiveBanner(index);
+  };
 
-  const creators = [
-    { id: 1, name: "David's Design", avatar: 'https://i.pravatar.cc/100?u=david' },
-    { id: 2, name: 'PixelPerfect', avatar: 'https://i.pravatar.cc/100?u=pixel' },
-    { id: 3, name: 'Shara.J', avatar: 'https://i.pravatar.cc/100?u=shara' },
-  ];
+  const onBannerTouchStart = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+  };
+
+  const onBannerTouchEnd = () => {
+    startAutoScroll();
+  };
+
+  const renderStars = count => {
+    const stars = [];
+    for (let i = 0; i < 5; i++) {
+      stars.push(
+        <Icon
+          key={i}
+          name={i < count ? 'star' : 'star-outline'}
+          size={14}
+          color="#FFC107"
+        />,
+      );
+    }
+    return stars;
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-      {renderHeader()}
-      
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Category horizontal scroll */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.catScroll}>
-          {categories.map(cat => (
-            <TouchableOpacity key={cat.id} style={styles.catItem}>
-              <View style={[styles.catIconBox, { backgroundColor: cat.color }]}>
-                <Icon name={cat.icon} size={24} color={cat.iconColor} />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}>
+        {/* ── Header ── */}
+        <View style={styles.header}>
+          <View style={styles.headerTop}>
+            <View style={styles.userSection}>
+              <Image
+                source={{ uri: 'https://i.pravatar.cc/100?u=jacob' }}
+                style={styles.avatar}
+              />
+              <Text style={styles.welcomeTitle}>
+                Welcome to InkPen, Jacob!
+              </Text>
+            </View>
+            <TouchableOpacity style={styles.bellBtn}>
+              <Icon name="bell-outline" size={24} color="#000" />
+              <View style={styles.bellBadge} />
+            </TouchableOpacity>
+          </View>
+
+          {/* ── Search Bar ── */}
+          <View style={styles.searchSection}>
+            <Icon
+              name="magnify"
+              size={20}
+              color="#999"
+              style={styles.searchIcon}
+            />
+            <TextInput
+              placeholder="Search"
+              placeholderTextColor="#999"
+              value={search}
+              onChangeText={setSearch}
+              style={styles.searchInput}
+            />
+          </View>
+        </View>
+
+        {/* ── Category Row ── */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.catRow}>
+          {CATEGORIES.map(cat => (
+            <TouchableOpacity 
+              key={cat.id} 
+              style={styles.catItem}
+              onPress={() => {
+                if (cat.name === 'Apps') {
+                  navigation.navigate('MobileAppCategories');
+                } else {
+                  // Fallback for other categories if needed
+                  navigation.navigate('CategoryDetail', { category: cat });
+                }
+              }}
+            >
+              <View style={[styles.catIconBox, { backgroundColor: cat.bgColor, borderColor: cat.borderColor, borderWidth: 1 }]}>
+                <LottieView
+                  source={cat.anim}
+                  autoPlay
+                  loop
+                  style={{ width: cat.animSize, height: cat.animSize }}
+                />
               </View>
               <Text style={styles.catName}>{cat.name}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Featured Products</Text>
-          <TouchableOpacity><Text style={styles.moreLink}>More {'>'}</Text></TouchableOpacity>
+        {/* ── Banner Carousel ── */}
+        <View style={styles.bannerContainer}>
+          <FlatList
+            ref={bannerRef}
+            data={BANNERS}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={onBannerScroll}
+            onTouchStart={onBannerTouchStart}
+            onTouchEnd={onBannerTouchEnd}
+            keyExtractor={item => item.id.toString()}
+            snapToInterval={BANNER_WIDTH}
+            decelerationRate="fast"
+            contentContainerStyle={{ paddingHorizontal: 0 }}
+            renderItem={({ item }) => (
+              <View style={styles.bannerSlide}>
+                <Image
+                  source={item.image}
+                  style={styles.bannerImage}
+                  resizeMode="cover"
+                />
+              </View>
+            )}
+          />
+          {/* Dot indicators */}
+          <View style={styles.dotsRow}>
+            {BANNERS.map((_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.dot,
+                  activeBanner === i ? styles.dotActive : styles.dotInactive,
+                ]}
+              />
+            ))}
+          </View>
         </View>
 
-        {/* Featured Products horizontal scroll */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.featuredScroll}>
-          {PRODUCTS.map(p => (
-            <TouchableOpacity 
-              key={p.id} 
+        {/* ── Trending Now ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Trending Now</Text>
+          <TouchableOpacity>
+            <Text style={styles.moreLink}>More {'>'}</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.featuredRow}>
+          {TRENDING_NOW.map(p => (
+            <TouchableOpacity
+              key={p.id}
               style={styles.productCard}
-              onPress={() => navigation.navigate('ProductDetail', { product: p })}
-            >
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('ProductDetail', { product: p })}>
               <Image source={{ uri: p.image }} style={styles.productImg} />
               <View style={styles.productBody}>
-                <Text style={styles.pName} numberOfLines={1}>{p.name}</Text>
+                <Text style={styles.pName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.pMeta} numberOfLines={1}>
+                  ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
+                </Text>
                 <View style={styles.ratingRow}>
-                   <Icon name="star" size={14} color="#FFC107" />
-                   <Text style={styles.pRating}>{p.rating}</Text>
-                   <Text style={styles.pSales}>  (48)</Text>
+                  {renderStars(p.rating)}
+                  <Text style={styles.pReviews}> {p.reviews}</Text>
                 </View>
               </View>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
+        {/* ── Featured Products ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Top Creators</Text>
-          <TouchableOpacity><Text style={styles.moreLink}>More {'>'}</Text></TouchableOpacity>
+          <Text style={styles.sectionTitle}>Featured Products</Text>
+          <TouchableOpacity>
+            <Text style={styles.moreLink}>More {'>'}</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Top Creators horizontal list */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.creatorsScroll}>
-          {creators.map(c => (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.featuredRow}>
+          {FEATURED_PRODUCTS.map(p => (
+            <TouchableOpacity
+              key={p.id}
+              style={styles.productCard}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('ProductDetail', { product: p })}>
+              <Image source={{ uri: p.image }} style={styles.productImg} />
+              <View style={styles.productBody}>
+                <Text style={styles.pName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.pMeta} numberOfLines={1}>
+                  ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
+                </Text>
+                <View style={styles.ratingRow}>
+                  {renderStars(p.rating)}
+                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* ── Budget Picks ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Budget Picks</Text>
+          <TouchableOpacity>
+            <Text style={styles.moreLink}>More {'>'}</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.featuredRow}>
+          {BUDGET_PICKS.map(p => (
+            <TouchableOpacity
+              key={p.id}
+              style={styles.productCard}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('ProductDetail', { product: p })}>
+              <Image source={{ uri: p.image }} style={styles.productImg} />
+              <View style={styles.productBody}>
+                <Text style={styles.pName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.pMeta} numberOfLines={1}>
+                  ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
+                </Text>
+                <View style={styles.ratingRow}>
+                  {renderStars(p.rating)}
+                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* ── Top Creators ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Top Creators</Text>
+          <TouchableOpacity>
+            <Text style={styles.moreLink}>More {'>'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.creatorsRow}>
+          {TOP_CREATORS.map(c => (
             <TouchableOpacity key={c.id} style={styles.creatorCard}>
-              <Image source={{ uri: c.avatar }} style={styles.creatorAvatar} />
-              <Text style={styles.creatorName}>{c.name}</Text>
-              <Text style={styles.creatorHandle}>@creator</Text>
+              <View style={styles.creatorAvatarBorder}>
+                <Image
+                  source={{ uri: c.avatar }}
+                  style={styles.creatorAvatar}
+                />
+              </View>
+              <Text style={styles.creatorName} numberOfLines={1}>
+                {c.name}
+              </Text>
+              <Text style={styles.creatorHandle} numberOfLines={1}>
+                {c.handle}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* ── Freebies ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Freebies</Text>
+          <TouchableOpacity>
+            <Text style={styles.moreLink}>More {'>'}</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.featuredRow}>
+          {FREEBIES.map(p => (
+            <TouchableOpacity
+              key={p.id}
+              style={styles.productCard}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('ProductDetail', { product: p })}>
+              <Image source={{ uri: p.image }} style={styles.productImg} />
+              <View style={styles.productBody}>
+                <Text style={styles.pName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.pMeta} numberOfLines={1}>
+                  Free · {p.creator}
+                </Text>
+                <View style={styles.ratingRow}>
+                  {renderStars(p.rating)}
+                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* ── Recently Updated ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recently Updated</Text>
+          <TouchableOpacity>
+            <Text style={styles.moreLink}>More {'>'}</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.featuredRow}>
+          {RECENTLY_UPDATED.map(p => (
+            <TouchableOpacity
+              key={p.id}
+              style={styles.productCard}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('ProductDetail', { product: p })}>
+              <Image source={{ uri: p.image }} style={styles.productImg} />
+              <View style={styles.productBody}>
+                <Text style={styles.pName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.pMeta} numberOfLines={1}>
+                  ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
+                </Text>
+                <View style={styles.ratingRow}>
+                  {renderStars(p.rating)}
+                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* ── Rising Creators ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Rising Creators</Text>
+          <TouchableOpacity>
+            <Text style={styles.moreLink}>More {'>'}</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.creatorsRow}>
+          {RISING_CREATORS.map(c => (
+            <TouchableOpacity key={c.id} style={styles.creatorCard}>
+              <View style={[styles.creatorAvatarBorder, { borderColor: '#4CAF50' }]}>
+                <Image
+                  source={{ uri: c.avatar }}
+                  style={styles.creatorAvatar}
+                />
+              </View>
+              <Text style={styles.creatorName} numberOfLines={1}>
+                {c.name}
+              </Text>
+              <Text style={styles.creatorHandle} numberOfLines={1}>
+                {c.handle}
+              </Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -147,51 +694,155 @@ const HomeScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFF' },
   scrollContent: { paddingBottom: 20 },
-  header: { padding: 20, paddingTop: 10 },
-  headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  userSection: { flexDirection: 'row', alignItems: 'center' },
-  avatar: { width: 45, height: 45, borderRadius: 22.5, backgroundColor: '#EEE' },
-  welcomeTextWrapper: { marginLeft: 12 },
-  welcomeTitle: { fontSize: 16, fontWeight: '700', color: '#000' },
-  notificationText: { fontSize: 12, color: '#888', marginTop: 2 },
-  bellBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  bellBadge: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.primary },
-  
-  searchSection: { 
-    height: 50, 
-    width: '100%', 
-    backgroundColor: '#F5F6FA', 
-    borderRadius: 15, 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    paddingHorizontal: 15 
+
+  // Header
+  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 5 },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 18,
   },
-  searchIcon: { marginRight: 10 },
-  searchInput: { flex: 1, fontSize: 16, color: '#000' },
+  userSection: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#EEE',
+    marginRight: 10,
+  },
+  welcomeTitle: { fontSize: 16, fontWeight: '700', color: '#000' },
+  bellBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bellBadge: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.primary,
+  },
 
-  catScroll: { paddingLeft: 20, marginBottom: 25 },
-  catItem: { alignItems: 'center', marginRight: 22 },
-  catIconBox: { width: 55, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  catName: { fontSize: 12, color: '#555', fontWeight: '500' },
+  // Search
+  searchSection: {
+    height: 48,
+    backgroundColor: '#F5F6FA',
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+  },
+  searchIcon: { marginRight: 8 },
+  searchInput: { flex: 1, fontSize: 15, color: '#000', padding: 0 },
 
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 15 },
+  // Categories
+  catRow: { paddingHorizontal: 20, paddingVertical: 18 },
+  catItem: { alignItems: 'center', marginRight: 18 },
+  catIconBox: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  catName: { fontSize: 11, color: '#555', fontWeight: '600' },
+
+  // Banner
+  bannerContainer: {
+    marginBottom: 22,
+    paddingHorizontal: 20,
+  },
+  bannerSlide: {
+    width: BANNER_WIDTH,
+    height: 160,
+  },
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  dotsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginHorizontal: 4,
+  },
+  dotActive: { backgroundColor: COLORS.primary },
+  dotInactive: { backgroundColor: '#DDD' },
+
+  // Section Header
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    marginBottom: 14,
+  },
   sectionTitle: { fontSize: 18, fontWeight: '700', color: '#000' },
-  moreLink: { color: '#888', fontSize: 12 },
+  moreLink: { color: '#999', fontSize: 13 },
 
-  featuredScroll: { paddingLeft: 20, marginBottom: 25 },
-  productCard: { width: 140, marginRight: 15, backgroundColor: '#FFF', borderRadius: 15, borderWidth: 1, borderColor: '#F0F0F0', overflow: 'hidden' },
-  productImg: { width: '100%', height: 120, resizeMode: 'cover' },
+  // Featured Products
+  featuredRow: { paddingHorizontal: 20, marginBottom: 25 },
+  productCard: {
+    width: 155,
+    marginRight: 14,
+    backgroundColor: '#FFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F0F0F0',
+    overflow: 'hidden',
+  },
+  productImg: { width: '100%', height: 130, resizeMode: 'cover' },
   productBody: { padding: 10 },
-  pName: { fontSize: 13, fontWeight: '600', color: '#333' },
-  ratingRow: { flexDirection: 'row', alignItems: 'center', marginTop: 5 },
-  pRating: { fontSize: 12, fontWeight: '700', color: '#000', marginLeft: 4 },
-  pSales: { fontSize: 11, color: '#AAA' },
+  pName: { fontSize: 13, fontWeight: '700', color: '#222', marginBottom: 3 },
+  pMeta: { fontSize: 11, color: '#999', marginBottom: 5 },
+  ratingRow: { flexDirection: 'row', alignItems: 'center' },
+  pReviews: { fontSize: 12, color: '#888', marginLeft: 2 },
 
-  creatorsScroll: { paddingLeft: 20 },
-  creatorCard: { alignItems: 'center', marginRight: 20, backgroundColor: '#F8F9FE', padding: 15, borderRadius: 20, width: 110 },
-  creatorAvatar: { width: 60, height: 60, borderRadius: 30, marginBottom: 10 },
-  creatorName: { fontSize: 13, fontWeight: '700', color: '#000', textAlign: 'center' },
-  creatorHandle: { fontSize: 11, color: '#AAA', marginTop: 2 }
+  // Top Creators
+  creatorsRow: { paddingHorizontal: 20, paddingBottom: 10 },
+  creatorCard: {
+    alignItems: 'center',
+    marginRight: 20,
+    width: 100,
+  },
+  creatorAvatarBorder: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 3,
+    borderColor: '#FF9800',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  creatorAvatar: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+  },
+  creatorName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#000',
+    textAlign: 'center',
+  },
+  creatorHandle: {
+    fontSize: 10,
+    color: '#AAA',
+    marginTop: 2,
+    textAlign: 'center',
+  },
 });
 
 export default HomeScreen;

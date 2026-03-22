@@ -74,7 +74,7 @@ const CategoryDetailScreen = ({ route, navigation }) => {
               <View style={styles.pBody}>
                 <Text style={styles.pName} numberOfLines={1}>{p.name}</Text>
                 <View style={styles.pFooter}>
-                  <Text style={styles.pPrice}>${p.price / 1000}</Text>
+                  <Text style={styles.pPrice}>₹{p.price?.toLocaleString('en-IN')}</Text>
                   <View style={styles.pRating}>
                     <Icon name="star" size={14} color="#FFC107" />
                     <Text style={styles.pRatingText}>{p.rating}</Text>

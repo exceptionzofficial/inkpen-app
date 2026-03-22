@@ -9,6 +9,7 @@ import ProductDetailScreen from '../screens/product/ProductDetailScreen';
 import SearchScreen from '../screens/search/SearchScreen';
 
 import WelcomeScreen from '../screens/auth/WelcomeScreen';
+import MobileAppCategoriesScreen from '../screens/category/MobileAppCategoriesScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -27,6 +28,7 @@ const AppNavigator = () => {
         <Stack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
         <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
         <Stack.Screen name="Search" component={SearchScreen} />
+        <Stack.Screen name="MobileAppCategories" component={MobileAppCategoriesScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

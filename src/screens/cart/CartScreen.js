@@ -38,15 +38,15 @@ const CartScreen = ({ navigation }) => {
             <View style={styles.summaryBox}>
                <View style={styles.summaryRow}>
                   <Text style={styles.summaryLabel}>Items ({cartItems.length})</Text>
-                  <Text style={styles.summaryValue}>${subtotal / 1000}</Text>
+                  <Text style={styles.summaryValue}>₹{subtotal?.toLocaleString('en-IN')}</Text>
                </View>
                <View style={styles.summaryRow}>
                   <Text style={styles.summaryLabel}>Tax & Fee</Text>
-                  <Text style={styles.summaryValue}>$0.00</Text>
+                  <Text style={styles.summaryValue}>₹0</Text>
                </View>
                <View style={[styles.summaryRow, styles.totalRow]}>
                   <Text style={styles.totalLabel}>Total</Text>
-                  <Text style={styles.totalValue}>${subtotal / 1000}</Text>
+                  <Text style={styles.totalValue}>₹{subtotal?.toLocaleString('en-IN')}</Text>
                </View>
                
                <TouchableOpacity style={styles.checkoutBtn} onPress={handleCheckout}>
@@ -61,7 +61,7 @@ const CartScreen = ({ navigation }) => {
                     <Image source={{ uri: item.image }} style={styles.itemImg} />
                     <View style={styles.itemInfo}>
                        <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
-                       <Text style={styles.itemPrice}>${item.price / 1000}</Text>
+                       <Text style={styles.itemPrice}>₹{item.price?.toLocaleString('en-IN')}</Text>
                        <View style={styles.qtyRow}>
                           <TouchableOpacity 
                             style={styles.qtyBtn}

@@ -1,86 +1,180 @@
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, TouchableOpacity, StatusBar, Image,
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  StatusBar,
+  Image,
+  Dimensions,
+  FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../../constants';
 
+const { width } = Dimensions.get('window');
+
 const ProductDetailScreen = ({ route, navigation }) => {
   const { product } = route.params;
+  const [activeTab, setActiveTab] = useState('Details');
+
+  const screenshots = [
+    product.image,
+    'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=400&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=400&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=400&auto=format&fit=crop',
+  ];
+
+  const renderScreenshot = ({ item }) => (
+    <View style={styles.screenshotItem}>
+      <Image source={{ uri: item }} style={styles.screenshotImg} resizeMode="cover" />
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
       
-      {/* Header */}
+      {/* PlayStore Style Top Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Icon name="arrow-left" size={24} color="#000" />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
+          <Icon name="arrow-left" size={26} color="#444" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.moreBtn}>
-          <Icon name="dots-horizontal" size={24} color="#000" />
-        </TouchableOpacity>
+        <View style={styles.headerRight}>
+          <TouchableOpacity style={styles.headerBtn}>
+            <Icon name="magnify" size={26} color="#444" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerBtn}>
+            <Icon name="dots-vertical" size={26} color="#444" />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Main Product Image with rounded background as per Figma */}
-        <View style={styles.imageContainer}>
-          <Image source={{ uri: product.image }} style={styles.mainImage} />
-        </View>
-
-        <View style={styles.content}>
-          <View style={styles.titleRow}>
-            <Text style={styles.productName}>{product.name}</Text>
-            <Text style={styles.price}>${product.price / 1000}</Text>
-          </View>
-
-          <View style={styles.sellerRow}>
-            <View style={styles.sellerBadge}>
-               <Icon name="check-circle" size={16} color={COLORS.secondary} />
-               <Text style={styles.sellerName}>{product.seller.name}</Text>
-               <Icon name="check-decagram" size={16} color="#4FC3F7" />
-            </View>
-            <View style={styles.ratingBox}>
-               <View style={styles.stars}>
-                 {[1,2,3,4,5].map(s => <Icon key={s} name="star" size={12} color="#FFC107" />)}
-               </View>
-               <Text style={styles.reviewCount}>120</Text>
-            </View>
-          </View>
-
-          <View style={styles.statsRow}>
-             <View style={styles.statItem}>
-                <Icon name="eye-outline" size={16} color="#888" />
-                <Text style={styles.statText}>690 Sales</Text>
-             </View>
-             <View style={styles.statItem}>
-                <Icon name="star-outline" size={16} color="#888" />
-                <Text style={styles.statText}>4.9</Text>
-             </View>
-          </View>
-
-          {/* Action Buttons */}
-          <View style={styles.actions}>
-            <TouchableOpacity style={styles.buyBtn} onPress={() => navigation.navigate('Cart')}>
-              <Text style={styles.buyBtnText}>Buy Now</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.msgBtn} onPress={() => navigation.navigate('Chat')}>
-              <Text style={styles.msgBtnText}>Message</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Description */}
-          <View style={styles.descSection}>
-            <Text style={styles.sectionTitle}>Description</Text>
-            <Text style={styles.description}>
-               {product.name} is a high-quality UI kit designed to help you create your next {product.categoryId === 'cat_1' ? 'mobile application' : 'web platform'}. 
-               It comes with 330+ modern screens, dark & light mode, and is fully customizable.
-            </Text>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
+        {/* PlayStore Hero Section */}
+        <View style={styles.heroSection}>
+          <Image source={{ uri: product.image }} style={styles.appIcon} />
+          <View style={styles.heroInfo}>
+            <Text style={styles.productTitle}>{product.name}</Text>
+            <Text style={styles.sellerName}>{product.seller?.name || 'Pro Digital Studio'}</Text>
           </View>
         </View>
 
-        <View style={{ height: 50 }} />
+        {/* PlayStore Stats Bar */}
+        <View style={styles.statsBar}>
+          <View style={styles.statItem}>
+            <View style={styles.statTop}>
+               <Text style={styles.statValue}>{product.rating}</Text>
+               <Icon name="star" size={14} color="#000" style={{marginLeft: 2}} />
+            </View>
+            <Text style={styles.statLabel}>124 reviews</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+             <Icon name="download-box-outline" size={22} color="#444" />
+             <Text style={styles.statLabel}>15.7 MB</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+             <View style={styles.tagBox}>
+                <Text style={styles.tagText}>Verified</Text>
+             </View>
+             <Text style={styles.statLabel}>Safe & Secure</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>500+</Text>
+            <Text style={styles.statLabel}>Sales</Text>
+          </View>
+        </View>
+
+        {/* PlayStore Action Bar */}
+        <View style={styles.actionSection}>
+           <TouchableOpacity style={styles.buyNowBtn}>
+             <Text style={styles.buyNowText}>
+               Buy Now • {typeof product.price === 'number' ? `₹${product.price.toLocaleString('en-IN')}` : product.price}
+             </Text>
+           </TouchableOpacity>
+           <TouchableOpacity style={styles.addToCartBtn}>
+             <Text style={styles.addToCartText}>Add to cart</Text>
+           </TouchableOpacity>
+        </View>
+        
+        <Text style={styles.installSubText}>Direct digital download available for all devices.</Text>
+
+        {/* Screenshot Gallery (Horizontal Scroll) */}
+        <View style={styles.gallerySection}>
+           <FlatList
+             data={screenshots}
+             renderItem={renderScreenshot}
+             horizontal
+             showsHorizontalScrollIndicator={false}
+             keyExtractor={(item, index) => index.toString()}
+             contentContainerStyle={{ paddingHorizontal: 20 }}
+           />
+        </View>
+
+        {/* PlayStore "About this app" */}
+        <TouchableOpacity style={styles.infoRow}>
+          <View style={styles.infoLeft}>
+             <Text style={styles.infoTitle}>About this asset</Text>
+             <Text style={styles.infoDesc} numberOfLines={2}>
+               Premium UI Kit and source code for {product.name}. Includes full commercial license and documentation.
+             </Text>
+          </View>
+          <Icon name="arrow-right" size={24} color="#555" />
+        </TouchableOpacity>
+
+        <View style={styles.categoryBadgeRow}>
+           <View style={styles.categoryBadge}>
+              <Text style={styles.categoryBadgeText}>Business</Text>
+           </View>
+           <View style={styles.categoryBadge}>
+              <Text style={styles.categoryBadgeText}>Design</Text>
+           </View>
+        </View>
+
+        {/* PlayStore "Data Safety" styled section */}
+        <TouchableOpacity style={[styles.infoRow, {borderTopWidth: 0}]}>
+          <View style={styles.infoLeft}>
+             <Text style={styles.infoTitle}>Source Safety</Text>
+             <Text style={styles.infoDesc}>
+               Verified by InkPen Studio. No malicious dependencies. Clean & optimized code.
+             </Text>
+          </View>
+          <Icon name="arrow-right" size={24} color="#555" />
+        </TouchableOpacity>
+
+        {/* Ratings & Reviews */}
+        <View style={styles.reviewsSection}>
+           <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Ratings and reviews</Text>
+              <Icon name="arrow-right" size={24} color="#555" />
+           </View>
+           <View style={styles.ratingOverview}>
+              <View style={styles.ratingBig}>
+                 <Text style={styles.ratingBigValue}>{product.rating}</Text>
+                 <View style={styles.starsRow}>
+                   {[1,2,3,4,5].map(i => <Icon key={i} name="star" size={14} color="#01875f" />)}
+                 </View>
+                 <Text style={styles.totalRatings}>124 ratings</Text>
+              </View>
+              <View style={styles.ratingBars}>
+                 {[5,4,3,2,1].map(r => (
+                   <View key={r} style={styles.barItem}>
+                     <Text style={styles.barLabel}>{r}</Text>
+                     <View style={styles.barBg}>
+                        <View style={[styles.barFill, {width: r > 3 ? '85%' : '15%'}]} />
+                     </View>
+                   </View>
+                 ))}
+              </View>
+           </View>
+        </View>
+
+        <View style={{height: 100}} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -89,70 +183,100 @@ const ProductDetailScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFF' },
   header: { 
+    height: 56, 
     flexDirection: 'row', 
-    justifyContent: 'space-between', 
     alignItems: 'center', 
-    paddingHorizontal: 20, 
-    height: 60 
+    justifyContent: 'space-between', 
+    paddingHorizontal: 12,
+    backgroundColor: '#FFF'
   },
-  backBtn: { width: 40, height: 40, justifyContent: 'center' },
-  moreBtn: { width: 40, height: 40, alignItems: 'flex-end', justifyContent: 'center' },
+  headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  headerRight: { flexDirection: 'row' },
   
-  imageContainer: { 
-    width: '100%', 
-    height: 300, 
-    backgroundColor: '#F8F9FE', 
+  scrollPadding: { paddingBottom: 20 },
+  
+  heroSection: { flexDirection: 'row', padding: 20, paddingTop: 10 },
+  appIcon: { width: 72, height: 72, borderRadius: 14, backgroundColor: '#F0F0F0' },
+  heroInfo: { flex: 1, marginLeft: 20, justifyContent: 'center' },
+  productTitle: { fontSize: 22, fontWeight: '700', color: '#202124' },
+  sellerName: { fontSize: 16, color: '#01875f', fontWeight: '600', marginTop: 4 },
+  
+  statsBar: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    marginBottom: 25,
+    paddingHorizontal: 10
+  },
+  statItem: { flex: 1, alignItems: 'center' },
+  statTop: { flexDirection: 'row', alignItems: 'center' },
+  statValue: { fontSize: 14, fontWeight: '700', color: '#202124' },
+  statLabel: { fontSize: 12, color: '#5f6368', marginTop: 2 },
+  statDivider: { width: 1, height: 24, backgroundColor: '#e8eaed' },
+  tagBox: { borderWidth: 1, borderColor: '#5f6368', paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3 },
+  tagText: { fontSize: 10, fontWeight: '700', color: '#5f6368' },
+  
+  actionSection: { paddingHorizontal: 20 },
+  buyNowBtn: { 
+    backgroundColor: '#01875f', 
+    height: 48, 
+    borderRadius: 8, 
     alignItems: 'center', 
     justifyContent: 'center',
-    padding: 20
+    marginBottom: 12
   },
-  mainImage: { width: '80%', height: '80%', resizeMode: 'contain' },
-  
-  content: { padding: 25 },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 15 },
-  productName: { fontSize: 24, fontWeight: '800', color: '#000', flex: 1, marginRight: 10 },
-  price: { fontSize: 24, fontWeight: '800', color: COLORS.primary },
-  
-  sellerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
-  sellerBadge: { flexDirection: 'row', alignItems: 'center' },
-  sellerName: { fontSize: 14, fontWeight: '600', color: '#666', marginHorizontal: 6 },
-  ratingBox: { flexDirection: 'row', alignItems: 'center' },
-  stars: { flexDirection: 'row', marginRight: 5 },
-  reviewCount: { fontSize: 12, color: '#AAA' },
-  
-  statsRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 30 },
-  statItem: { flexDirection: 'row', alignItems: 'center', marginRight: 20 },
-  statText: { fontSize: 13, color: '#888', marginLeft: 5 },
-  
-  actions: { marginBottom: 30 },
-  buyBtn: { 
-    backgroundColor: COLORS.primary, 
-    height: 55, 
-    borderRadius: 15, 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    marginBottom: 15,
-    elevation: 4,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8
-  },
-  buyBtnText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
-  msgBtn: { 
+  buyNowText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  addToCartBtn: { 
     backgroundColor: '#FFF', 
-    height: 55, 
-    borderRadius: 15, 
+    height: 48, 
+    borderRadius: 8, 
     alignItems: 'center', 
-    justifyContent: 'center', 
-    borderWidth: 1, 
-    borderColor: '#CCC' 
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#dadce0'
   },
-  msgBtnText: { color: '#000', fontSize: 16, fontWeight: '600' },
+  addToCartText: { color: '#01875f', fontSize: 16, fontWeight: '700' },
+  installSubText: { fontSize: 12, color: '#5f6368', textAlign: 'center', marginTop: 12, marginBottom: 25 },
   
-  descSection: {},
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#000', marginBottom: 10 },
-  description: { fontSize: 14, color: '#666', lineHeight: 22 }
+  gallerySection: { marginBottom: 30 },
+  screenshotItem: { width: 160, height: 280, marginRight: 12, borderRadius: 12, overflow: 'hidden' },
+  screenshotImg: { width: '100%', height: '100%' },
+  
+  infoRow: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    padding: 20, 
+    borderTopWidth: 1, 
+    borderTopColor: '#e8eaed' 
+  },
+  infoLeft: { flex: 1, paddingRight: 20 },
+  infoTitle: { fontSize: 18, fontWeight: '700', color: '#202124', marginBottom: 8 },
+  infoDesc: { fontSize: 14, color: '#5f6368', lineHeight: 20 },
+  
+  categoryBadgeRow: { flexDirection: 'row', paddingHorizontal: 20, marginBottom: 20 },
+  categoryBadge: { 
+    borderWidth: 1, 
+    borderColor: '#dadce0', 
+    paddingHorizontal: 12, 
+    paddingVertical: 6, 
+    borderRadius: 20, 
+    marginRight: 10 
+  },
+  categoryBadgeText: { fontSize: 13, color: '#5f6368', fontWeight: '500' },
+  
+  reviewsSection: { padding: 20, borderTopWidth: 1, borderTopColor: '#e8eaed' },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#202124' },
+  ratingOverview: { flexDirection: 'row', alignItems: 'center' },
+  ratingBig: { width: 120, alignItems: 'center' },
+  ratingBigValue: { fontSize: 56, fontWeight: '400', color: '#202124' },
+  starsRow: { flexDirection: 'row', marginTop: 4, marginBottom: 4 },
+  totalRatings: { fontSize: 12, color: '#5f6368' },
+  ratingBars: { flex: 1, marginLeft: 20 },
+  barItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 2 },
+  barLabel: { fontSize: 12, color: '#5f6368', width: 15 },
+  barBg: { flex: 1, height: 10, backgroundColor: '#f1f3f4', borderRadius: 5, marginLeft: 8 },
+  barFill: { height: '100%', backgroundColor: '#01875f', borderRadius: 5 }
 });
 
 export default ProductDetailScreen;
