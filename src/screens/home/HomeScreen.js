@@ -15,6 +15,8 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
+import { useCart } from '../../context/CartContext';
+import { useWishlist } from '../../context/WishlistContext';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
@@ -273,6 +275,8 @@ const TOP_CREATORS = [
 
 const HomeScreen = ({ navigation }) => {
   const { theme, isDark } = useTheme();
+  const { cartItems } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
   const [search, setSearch] = useState('');
   const [activeBanner, setActiveBanner] = useState(0);
   const bannerRef = useRef(null);
@@ -352,9 +356,16 @@ const HomeScreen = ({ navigation }) => {
                 Welcome to InkPen, Jacob!
               </Text>
             </View>
-            <TouchableOpacity style={styles.bellBtn}>
-              <Icon name="bell-outline" size={24} color={theme.textPrimary} />
-              <View style={styles.bellBadge} />
+            <TouchableOpacity 
+              style={styles.bellBtn}
+              onPress={() => navigation.navigate('MainTabs', { screen: 'Cart' })}
+            >
+              <Icon name="cart-outline" size={26} color={theme.textPrimary} />
+              {cartItems.length > 0 && (
+                <View style={[styles.bellBadge, { backgroundColor: theme.primary }]}>
+                  <Text style={styles.badgeText}>{cartItems.length}</Text>
+                </View>
+              )}
             </TouchableOpacity>
           </View>
 
@@ -388,6 +399,8 @@ const HomeScreen = ({ navigation }) => {
               onPress={() => {
                 if (cat.name === 'Apps') {
                   navigation.navigate('MobileAppCategories');
+                } else if (cat.name === 'Websites') {
+                  navigation.navigate('WebsiteCategories');
                 } else {
                   // Fallback for other categories if needed
                   navigation.navigate('CategoryDetail', { category: cat });
@@ -438,7 +451,7 @@ const HomeScreen = ({ navigation }) => {
                 key={i}
                 style={[
                   styles.dot,
-                  activeBanner === i ? styles.dotActive : styles.dotInactive,
+                  activeBanner === i ? styles.dotActive : [styles.dotInactive, { backgroundColor: theme.divider }],
                 ]}
               />
             ))}
@@ -447,9 +460,9 @@ const HomeScreen = ({ navigation }) => {
 
         {/* ── Trending Now ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Trending Now</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Trending Now</Text>
           <TouchableOpacity>
-            <Text style={styles.moreLink}>More {'>'}</Text>
+            <Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView
@@ -457,22 +470,31 @@ const HomeScreen = ({ navigation }) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.featuredRow}>
           {TRENDING_NOW.map(p => (
-            <TouchableOpacity
-              key={p.id}
-              style={styles.productCard}
+              <TouchableOpacity
+                key={p.id}
+                style={[styles.productCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               activeOpacity={0.85}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}>
               <Image source={{ uri: p.image }} style={styles.productImg} />
               <View style={styles.productBody}>
-                <Text style={styles.pName} numberOfLines={1}>
-                  {p.name}
-                </Text>
-                <Text style={styles.pMeta} numberOfLines={1}>
+                <View style={styles.pHeaderRow}>
+                  <Text style={[styles.pName, { color: theme.textPrimary }]} numberOfLines={1}>
+                    {p.name}
+                  </Text>
+                  <TouchableOpacity onPress={() => toggleWishlist(p)}>
+                    <Icon 
+                      name={isInWishlist(p.id) ? "heart" : "heart-outline"} 
+                      size={18} 
+                      color={isInWishlist(p.id) ? "#E53935" : theme.textTertiary} 
+                    />
+                  </TouchableOpacity>
+                </View>
+                <Text style={[styles.pMeta, { color: theme.textSecondary }]} numberOfLines={1}>
                   ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
                 </Text>
                 <View style={styles.ratingRow}>
                   {renderStars(p.rating)}
-                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                  <Text style={[styles.pReviews, { color: theme.textTertiary }]}> {p.reviews}</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -481,9 +503,9 @@ const HomeScreen = ({ navigation }) => {
 
         {/* ── Featured Products ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Featured Products</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Featured Products</Text>
           <TouchableOpacity>
-            <Text style={styles.moreLink}>More {'>'}</Text>
+            <Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -492,22 +514,31 @@ const HomeScreen = ({ navigation }) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.featuredRow}>
           {FEATURED_PRODUCTS.map(p => (
-            <TouchableOpacity
-              key={p.id}
-              style={styles.productCard}
+              <TouchableOpacity
+                key={p.id}
+                style={[styles.productCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               activeOpacity={0.85}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}>
               <Image source={{ uri: p.image }} style={styles.productImg} />
               <View style={styles.productBody}>
-                <Text style={styles.pName} numberOfLines={1}>
-                  {p.name}
-                </Text>
-                <Text style={styles.pMeta} numberOfLines={1}>
+                <View style={styles.pHeaderRow}>
+                  <Text style={[styles.pName, { color: theme.textPrimary }]} numberOfLines={1}>
+                    {p.name}
+                  </Text>
+                  <TouchableOpacity onPress={() => toggleWishlist(p)}>
+                    <Icon 
+                      name={isInWishlist(p.id) ? "heart" : "heart-outline"} 
+                      size={18} 
+                      color={isInWishlist(p.id) ? "#E53935" : theme.textTertiary} 
+                    />
+                  </TouchableOpacity>
+                </View>
+                <Text style={[styles.pMeta, { color: theme.textSecondary }]} numberOfLines={1}>
                   ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
                 </Text>
                 <View style={styles.ratingRow}>
                   {renderStars(p.rating)}
-                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                  <Text style={[styles.pReviews, { color: theme.textTertiary }]}> {p.reviews}</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -516,9 +547,9 @@ const HomeScreen = ({ navigation }) => {
 
         {/* ── Budget Picks ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Budget Picks</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Budget Picks</Text>
           <TouchableOpacity>
-            <Text style={styles.moreLink}>More {'>'}</Text>
+            <Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView
@@ -526,22 +557,31 @@ const HomeScreen = ({ navigation }) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.featuredRow}>
           {BUDGET_PICKS.map(p => (
-            <TouchableOpacity
-              key={p.id}
-              style={styles.productCard}
+              <TouchableOpacity
+                key={p.id}
+                style={[styles.productCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               activeOpacity={0.85}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}>
               <Image source={{ uri: p.image }} style={styles.productImg} />
               <View style={styles.productBody}>
-                <Text style={styles.pName} numberOfLines={1}>
-                  {p.name}
-                </Text>
-                <Text style={styles.pMeta} numberOfLines={1}>
+                <View style={styles.pHeaderRow}>
+                  <Text style={[styles.pName, { color: theme.textPrimary }]} numberOfLines={1}>
+                    {p.name}
+                  </Text>
+                  <TouchableOpacity onPress={() => toggleWishlist(p)}>
+                    <Icon 
+                      name={isInWishlist(p.id) ? "heart" : "heart-outline"} 
+                      size={18} 
+                      color={isInWishlist(p.id) ? "#E53935" : theme.textTertiary} 
+                    />
+                  </TouchableOpacity>
+                </View>
+                <Text style={[styles.pMeta, { color: theme.textSecondary }]} numberOfLines={1}>
                   ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
                 </Text>
                 <View style={styles.ratingRow}>
                   {renderStars(p.rating)}
-                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                  <Text style={[styles.pReviews, { color: theme.textTertiary }]}> {p.reviews}</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -550,9 +590,9 @@ const HomeScreen = ({ navigation }) => {
 
         {/* ── Top Creators ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Top Creators</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Top Creators</Text>
           <TouchableOpacity>
-            <Text style={styles.moreLink}>More {'>'}</Text>
+            <Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -568,10 +608,10 @@ const HomeScreen = ({ navigation }) => {
                   style={styles.creatorAvatar}
                 />
               </View>
-              <Text style={styles.creatorName} numberOfLines={1}>
+              <Text style={[styles.creatorName, { color: theme.textPrimary }]} numberOfLines={1}>
                 {c.name}
               </Text>
-              <Text style={styles.creatorHandle} numberOfLines={1}>
+              <Text style={[styles.creatorHandle, { color: theme.textSecondary }]} numberOfLines={1}>
                 {c.handle}
               </Text>
             </TouchableOpacity>
@@ -580,9 +620,9 @@ const HomeScreen = ({ navigation }) => {
 
         {/* ── Freebies ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Freebies</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Freebies</Text>
           <TouchableOpacity>
-            <Text style={styles.moreLink}>More {'>'}</Text>
+            <Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView
@@ -590,9 +630,9 @@ const HomeScreen = ({ navigation }) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.featuredRow}>
           {FREEBIES.map(p => (
-            <TouchableOpacity
-              key={p.id}
-              style={styles.productCard}
+              <TouchableOpacity
+                key={p.id}
+                style={[styles.productCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               activeOpacity={0.85}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}>
               <Image source={{ uri: p.image }} style={styles.productImg} />
@@ -614,9 +654,9 @@ const HomeScreen = ({ navigation }) => {
 
         {/* ── Recently Updated ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recently Updated</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Recently Updated</Text>
           <TouchableOpacity>
-            <Text style={styles.moreLink}>More {'>'}</Text>
+            <Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView
@@ -624,22 +664,31 @@ const HomeScreen = ({ navigation }) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.featuredRow}>
           {RECENTLY_UPDATED.map(p => (
-            <TouchableOpacity
-              key={p.id}
-              style={styles.productCard}
+              <TouchableOpacity
+                key={p.id}
+                style={[styles.productCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               activeOpacity={0.85}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}>
               <Image source={{ uri: p.image }} style={styles.productImg} />
               <View style={styles.productBody}>
-                <Text style={styles.pName} numberOfLines={1}>
-                  {p.name}
-                </Text>
-                <Text style={styles.pMeta} numberOfLines={1}>
+                <View style={styles.pHeaderRow}>
+                  <Text style={[styles.pName, { color: theme.textPrimary }]} numberOfLines={1}>
+                    {p.name}
+                  </Text>
+                  <TouchableOpacity onPress={() => toggleWishlist(p)}>
+                    <Icon 
+                      name={isInWishlist(p.id) ? "heart" : "heart-outline"} 
+                      size={18} 
+                      color={isInWishlist(p.id) ? "#E53935" : theme.textTertiary} 
+                    />
+                  </TouchableOpacity>
+                </View>
+                <Text style={[styles.pMeta, { color: theme.textSecondary }]} numberOfLines={1}>
                   ₹{p.price?.toLocaleString('en-IN')} approx · {p.creator}
                 </Text>
                 <View style={styles.ratingRow}>
                   {renderStars(p.rating)}
-                  <Text style={styles.pReviews}> {p.reviews}</Text>
+                  <Text style={[styles.pReviews, { color: theme.textTertiary }]}> {p.reviews}</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -648,9 +697,9 @@ const HomeScreen = ({ navigation }) => {
 
         {/* ── Rising Creators ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Rising Creators</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Rising Creators</Text>
           <TouchableOpacity>
-            <Text style={styles.moreLink}>More {'>'}</Text>
+            <Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView
@@ -665,10 +714,10 @@ const HomeScreen = ({ navigation }) => {
                   style={styles.creatorAvatar}
                 />
               </View>
-              <Text style={styles.creatorName} numberOfLines={1}>
+              <Text style={[styles.creatorName, { color: theme.textPrimary }]} numberOfLines={1}>
                 {c.name}
               </Text>
-              <Text style={styles.creatorHandle} numberOfLines={1}>
+              <Text style={[styles.creatorHandle, { color: theme.textSecondary }]} numberOfLines={1}>
                 {c.handle}
               </Text>
             </TouchableOpacity>
@@ -682,7 +731,7 @@ const HomeScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF' },
+  container: { flex: 1 },
   scrollContent: { paddingBottom: 20 },
 
   // Header
@@ -698,7 +747,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#EEE',
+    backgroundColor: 'transparent',
     marginRight: 10,
   },
   welcomeTitle: { fontSize: 16, fontWeight: '700', color: '#000' },
@@ -710,18 +759,26 @@ const styles = StyleSheet.create({
   },
   bellBadge: {
     position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    top: 5,
+    right: 5,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 2,
+  },
+  badgeText: {
+    color: '#FFF',
+    fontSize: 9,
+    fontWeight: '900',
   },
 
   // Search
   searchSection: {
     height: 48,
-    backgroundColor: '#F5F6FA',
+    backgroundColor: '#F5F6FA', // Default for light, overridden in render
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -741,7 +798,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 8,
   },
-  catName: { fontSize: 11, color: '#555', fontWeight: '600' },
+  catName: { fontSize: 11, color: '#555', fontWeight: '600' }, // Overridden in render usually, but good to have themed
 
   // Banner
   bannerContainer: {
@@ -786,7 +843,7 @@ const styles = StyleSheet.create({
   productCard: {
     width: 155,
     marginRight: 14,
-    backgroundColor: '#FFF',
+    backgroundColor: '#FFF', // Default for light, overridden in render
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#F0F0F0',
@@ -794,8 +851,9 @@ const styles = StyleSheet.create({
   },
   productImg: { width: '100%', height: 130, resizeMode: 'cover' },
   productBody: { padding: 10 },
-  pName: { fontSize: 13, fontWeight: '700', color: '#222', marginBottom: 3 },
-  pMeta: { fontSize: 11, color: '#999', marginBottom: 5 },
+  pHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  pName: { flex: 1, fontSize: 13, fontWeight: '700', marginRight: 4 },
+  pMeta: { fontSize: 11, marginBottom: 4 },
   ratingRow: { flexDirection: 'row', alignItems: 'center' },
   pReviews: { fontSize: 12, color: '#888', marginLeft: 2 },
 

@@ -11,12 +11,14 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
+import { useWishlist } from '../../context/WishlistContext';
 
 const ProfileScreen = ({ navigation }) => {
   const { theme, isDark, toggleTheme } = useTheme();
+  const { wishlistItems } = useWishlist();
   
   const stats = [
-    { label: 'Products', value: '12' },
+    { label: 'Wishlist', value: wishlistItems.length.toString() },
     { label: 'Followers', value: '2.4k' },
     { label: 'Rating', value: '4.9' },
   ];
@@ -54,18 +56,31 @@ const ProfileScreen = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Categories / Tabs */}
         <View style={styles.tabSection}>
-           <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>My Designs</Text>
+           <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>My Designs (Wishlist)</Text>
            <View style={styles.designGrid}>
-              {[1, 2, 3, 4].map(i => (
-                <View key={i} style={[styles.designCard, { backgroundColor: theme.surfaceLight }]}>
-                   <Image 
-                      source={{ uri: `https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=300&auto=format&fit=crop&sig=${i}` }} 
-                      style={styles.designImg} 
-                   />
+              {wishlistItems.length === 0 ? (
+                <View style={styles.emptyWishlist}>
+                  <Icon name="heart-outline" size={40} color={theme.textTertiary} />
+                  <Text style={[styles.emptyText, { color: theme.textSecondary }]}>No items in wishlist</Text>
                 </View>
-              ))}
+              ) : (
+                wishlistItems.map(item => (
+                  <TouchableOpacity 
+                    key={item.id} 
+                    style={[styles.designCard, { backgroundColor: theme.surfaceLight }]}
+                    onPress={() => navigation.navigate('ProductDetail', { product: item })}
+                  >
+                     <Image 
+                        source={{ uri: item.image }} 
+                        style={styles.designImg} 
+                     />
+                     <View style={styles.itemOverlay}>
+                        <Icon name="heart" size={16} color="#E53935" />
+                     </View>
+                  </TouchableOpacity>
+                ))
+              )}
            </View>
         </View>
 
@@ -131,6 +146,10 @@ const styles = StyleSheet.create({
   
   toggleSwitch: { width: 44, height: 24, borderRadius: 12, padding: 2, justifyContent: 'center' },
   toggleCircle: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFF' },
+  
+  emptyWishlist: { width: '100%', padding: 40, alignItems: 'center', justifyContent: 'center' },
+  emptyText: { marginTop: 10, fontSize: 14, fontWeight: '600' },
+  itemOverlay: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(255,255,255,0.9)', padding: 4, borderRadius: 10 },
 });
 
 export default ProfileScreen;

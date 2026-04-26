@@ -13,14 +13,21 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
+import { useCart } from '../../context/CartContext';
+import { useWishlist } from '../../context/WishlistContext';
 import { COLORS } from '../../constants';
 
 const { width } = Dimensions.get('window');
 
 const ProductDetailScreen = ({ route, navigation }) => {
   const { theme, isDark } = useTheme();
+  const { addToCart, isInCart } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
   const { product } = route.params;
   const [activeTab, setActiveTab] = useState('Details');
+
+  const addedToCart = isInCart(product.id);
+  const inWishlist = isInWishlist(product.id);
 
   const screenshots = [
     product.image,
@@ -45,8 +52,12 @@ const ProductDetailScreen = ({ route, navigation }) => {
           <Icon name="arrow-left" size={26} color={theme.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.headerBtn}>
-            <Icon name="magnify" size={26} color={theme.textPrimary} />
+          <TouchableOpacity style={styles.headerBtn} onPress={() => toggleWishlist(product)}>
+            <Icon 
+              name={inWishlist ? "heart" : "heart-outline"} 
+              size={26} 
+              color={inWishlist ? "#E53935" : theme.textPrimary} 
+            />
           </TouchableOpacity>
           <TouchableOpacity style={styles.headerBtn}>
             <Icon name="dots-vertical" size={26} color={theme.textPrimary} />
@@ -99,9 +110,21 @@ const ProductDetailScreen = ({ route, navigation }) => {
                Buy Now • {typeof product.price === 'number' ? `₹${product.price.toLocaleString('en-IN')}` : product.price}
              </Text>
            </TouchableOpacity>
-           <TouchableOpacity style={[styles.addToCartBtn, { backgroundColor: theme.card, borderColor: theme.border }]}>
-             <Text style={[styles.addToCartText, { color: theme.primary }]}>Add to cart</Text>
-           </TouchableOpacity>
+            <TouchableOpacity 
+              style={[
+                styles.addToCartBtn, 
+                { 
+                  backgroundColor: addedToCart ? theme.surfaceLight : theme.card, 
+                  borderColor: addedToCart ? 'transparent' : theme.border 
+                }
+              ]}
+              onPress={() => !addedToCart && addToCart(product)}
+              disabled={addedToCart}
+            >
+              <Text style={[styles.addToCartText, { color: addedToCart ? theme.textTertiary : theme.primary }]}>
+                {addedToCart ? 'Already in cart' : 'Add to cart'}
+              </Text>
+            </TouchableOpacity>
         </View>
         
         <Text style={[styles.installSubText, { color: theme.textTertiary }]}>Direct digital download available for all devices.</Text>
@@ -152,25 +175,25 @@ const ProductDetailScreen = ({ route, navigation }) => {
         {/* Ratings & Reviews */}
         <View style={styles.reviewsSection}>
            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Ratings and reviews</Text>
-              <Icon name="arrow-right" size={24} color="#555" />
+              <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Ratings and reviews</Text>
+              <Icon name="arrow-right" size={24} color={theme.textTertiary} />
            </View>
-           <View style={styles.ratingOverview}>
-              <View style={styles.ratingBig}>
-                 <Text style={styles.ratingBigValue}>{product.rating}</Text>
-                 <View style={styles.starsRow}>
-                   {[1,2,3,4,5].map(i => <Icon key={i} name="star" size={14} color="#01875f" />)}
-                 </View>
-                 <Text style={styles.totalRatings}>124 ratings</Text>
-              </View>
+            <View style={styles.ratingOverview}>
+               <View style={styles.ratingBig}>
+                  <Text style={[styles.ratingBigValue, { color: theme.textPrimary }]}>{product.rating}</Text>
+                  <View style={styles.starsRow}>
+                    {[1,2,3,4,5].map(i => <Icon key={i} name="star" size={14} color="#01875f" />)}
+                  </View>
+                  <Text style={[styles.totalRatings, { color: theme.textSecondary }]}>124 ratings</Text>
+               </View>
               <View style={styles.ratingBars}>
                  {[5,4,3,2,1].map(r => (
-                   <View key={r} style={styles.barItem}>
-                     <Text style={styles.barLabel}>{r}</Text>
-                     <View style={styles.barBg}>
-                        <View style={[styles.barFill, {width: r > 3 ? '85%' : '15%'}]} />
-                     </View>
-                   </View>
+                    <View key={r} style={styles.barItem}>
+                      <Text style={[styles.barLabel, { color: theme.textSecondary }]}>{r}</Text>
+                      <View style={[styles.barBg, { backgroundColor: theme.surfaceLight }]}>
+                         <View style={[styles.barFill, {width: r > 3 ? '85%' : '15%'}]} />
+                      </View>
+                    </View>
                  ))}
               </View>
            </View>

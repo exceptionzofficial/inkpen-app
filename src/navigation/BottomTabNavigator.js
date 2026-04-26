@@ -9,14 +9,16 @@ import HomeScreen from '../screens/home/HomeScreen';
 import CategoriesScreen from '../screens/category/CategoriesScreen';
 import CustomProjectScreen from '../screens/custom/CustomProjectScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
-import ChatScreen from '../screens/chat/ChatScreen';
+import CartScreen from '../screens/cart/CartScreen';
 
 import { useTheme } from '../context/ThemeContext';
+import { useCart } from '../context/CartContext';
 
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
   const { theme, isDark } = useTheme();
+  const { cartItems } = useCart();
   const insets = useSafeAreaInsets();
 
   return (
@@ -66,11 +68,18 @@ const BottomTabNavigator = () => {
         }} 
       />
       <Tab.Screen 
-        name="Chat" 
-        component={ChatScreen} 
+        name="Cart" 
+        component={CartScreen} 
         options={{ 
-          tabBarLabel: 'Chat',
-          tabBarIcon: ({ color }) => <Icon name="chat-outline" size={24} color={color} />
+          tabBarLabel: 'Cart',
+          tabBarIcon: ({ color }) => <Icon name="cart-outline" size={24} color={color} />,
+          tabBarBadge: cartItems.length > 0 ? cartItems.length : null,
+          tabBarBadgeStyle: {
+            backgroundColor: theme.primary,
+            color: '#FFF',
+            fontSize: 10,
+            fontWeight: '900',
+          }
         }} 
       />
       <Tab.Screen 

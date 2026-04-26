@@ -1,189 +1,177 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, TouchableOpacity, StatusBar, Alert, Image,
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  StatusBar,
+  Image,
+  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
+import { useCart } from '../../context/CartContext';
 import { COLORS } from '../../constants';
-import { PRODUCTS } from '../../data/mockData';
+
+const { width } = Dimensions.get('window');
 
 const CartScreen = ({ navigation }) => {
-  const [cartItems, setCartItems] = useState([PRODUCTS[0], PRODUCTS[1]]);
+  const { theme, isDark } = useTheme();
+  const { cartItems, removeFromCart, cartTotal, clearCart } = useCart();
 
-  const subtotal = cartItems.reduce((acc, item) => acc + item.price, 0);
-
-  const handleCheckout = () => {
-    Alert.alert('Checkout Success', 'Your order for Tech products has been placed!', [
-      { text: 'OK', onPress: () => { setCartItems([]); navigation.navigate('Home'); } }
-    ]);
-  };
+  const renderEmptyCart = () => (
+    <View style={styles.emptyContainer}>
+      <Icon name="cart-off" size={100} color={theme.textTertiary} />
+      <Text style={[styles.emptyTitle, { color: theme.textPrimary }]}>Your cart is empty</Text>
+      <Text style={[styles.emptySubtitle, { color: theme.textSecondary }]}>
+        Looks like you haven't added anything to your cart yet.
+      </Text>
+      <TouchableOpacity
+        style={[styles.shopBtn, { backgroundColor: theme.primary }]}
+        onPress={() => navigation.navigate('Marketplace')}
+      >
+        <Text style={styles.shopBtnText}>Start Shopping</Text>
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={theme.background} />
       
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-           <Icon name="arrow-left" size={24} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Shopping Cart</Text>
-        <TouchableOpacity style={styles.moreBtn}>
-          <Icon name="dots-horizontal" size={24} color="#000" />
-        </TouchableOpacity>
+      {/* Header */}
+      <View style={[styles.header, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
+        <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>My Cart</Text>
+        {cartItems.length > 0 && (
+          <TouchableOpacity onPress={clearCart}>
+            <Text style={[styles.clearText, { color: theme.primary }]}>Clear All</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {cartItems.length > 0 ? (
-          <>
-            <View style={styles.summaryBox}>
-               <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Items ({cartItems.length})</Text>
-                  <Text style={styles.summaryValue}>₹{subtotal?.toLocaleString('en-IN')}</Text>
-               </View>
-               <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Tax & Fee</Text>
-                  <Text style={styles.summaryValue}>₹0</Text>
-               </View>
-               <View style={[styles.summaryRow, styles.totalRow]}>
-                  <Text style={styles.totalLabel}>Total</Text>
-                  <Text style={styles.totalValue}>₹{subtotal?.toLocaleString('en-IN')}</Text>
-               </View>
-               
-               <TouchableOpacity style={styles.checkoutBtn} onPress={handleCheckout}>
-                  <Text style={styles.checkoutBtnText}>Checkout</Text>
-               </TouchableOpacity>
+      {cartItems.length === 0 ? (
+        renderEmptyCart()
+      ) : (
+        <>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+            {cartItems.map((item) => (
+              <View key={item.id} style={[styles.cartItem, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                <Image source={{ uri: item.image }} style={styles.itemImg} />
+                <View style={styles.itemInfo}>
+                  <Text style={[styles.itemName, { color: theme.textPrimary }]} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={[styles.itemCreator, { color: theme.textSecondary }]}>
+                    by {item.creator || 'InkPen Studio'}
+                  </Text>
+                  <Text style={[styles.itemPrice, { color: theme.primary }]}>
+                    ₹{item.price?.toLocaleString('en-IN')}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={[styles.removeBtn, { backgroundColor: theme.surfaceLight }]}
+                  onPress={() => removeFromCart(item.id)}
+                >
+                  <Icon name="trash-can-outline" size={22} color={theme.primary} />
+                </TouchableOpacity>
+              </View>
+            ))}
+
+            {/* Order Summary */}
+            <View style={[styles.summaryBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <Text style={[styles.summaryTitle, { color: theme.textPrimary }]}>Order Summary</Text>
+              <View style={styles.summaryRow}>
+                <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>Subtotal</Text>
+                <Text style={[styles.summaryValue, { color: theme.textPrimary }]}>₹{cartTotal.toLocaleString('en-IN')}</Text>
+              </View>
+              <View style={styles.summaryRow}>
+                <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>Tax (18% GST)</Text>
+                <Text style={[styles.summaryValue, { color: theme.textPrimary }]}>₹{(cartTotal * 0.18).toLocaleString('en-IN')}</Text>
+              </View>
+              <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+              <View style={styles.summaryRow}>
+                <Text style={[styles.totalLabel, { color: theme.textPrimary }]}>Total Amount</Text>
+                <Text style={[styles.totalValue, { color: theme.primary }]}>₹{(cartTotal * 1.18).toLocaleString('en-IN')}</Text>
+              </View>
             </View>
 
-            <View style={styles.itemsSection}>
-               <Text style={styles.sectionTitle}>Your Items</Text>
-               {cartItems.map((item, i) => (
-                 <View key={i} style={styles.cartItem}>
-                    <Image source={{ uri: item.image }} style={styles.itemImg} />
-                    <View style={styles.itemInfo}>
-                       <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
-                       <Text style={styles.itemPrice}>₹{item.price?.toLocaleString('en-IN')}</Text>
-                       <View style={styles.qtyRow}>
-                          <TouchableOpacity 
-                            style={styles.qtyBtn}
-                            onPress={() => setCartItems(cartItems.filter((_, idx) => idx !== i))}
-                          >
-                             <Icon name="trash-can-outline" size={18} color={COLORS.primary} />
-                          </TouchableOpacity>
-                          <View style={styles.qtyBox}>
-                             <Text style={styles.qtyText}>1</Text>
-                          </View>
-                          <TouchableOpacity style={styles.qtyBtn}>
-                             <Icon name="plus" size={18} color="#000" />
-                          </TouchableOpacity>
-                       </View>
-                    </View>
-                 </View>
-               ))}
-            </View>
-          </>
-        ) : (
-          <View style={styles.emptyCart}>
-             <View style={styles.emptyIconWrapper}>
-                <Icon name="cart-off" size={60} color="#AAA" />
-             </View>
-             <Text style={styles.emptyTitle}>Your Cart is Empty</Text>
-             <Text style={styles.emptySub}>Looks like you haven't added anything to your cart yet.</Text>
-             <TouchableOpacity style={styles.shopBtn} onPress={() => navigation.navigate('Home')}>
-                <Text style={styles.shopBtnText}>Start Shopping</Text>
-             </TouchableOpacity>
+            <View style={{ height: 40 }} />
+          </ScrollView>
+
+          {/* Checkout Button */}
+          <View style={[styles.footer, { backgroundColor: theme.card, borderTopColor: theme.border }]}>
+            <TouchableOpacity style={[styles.checkoutBtn, { backgroundColor: theme.primary }]}>
+              <Text style={styles.checkoutText}>Proceed to Checkout</Text>
+              <Icon name="arrow-right" size={20} color="#FFF" style={{ marginLeft: 10 }} />
+            </TouchableOpacity>
           </View>
-        )}
-      </ScrollView>
+        </>
+      )}
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF' },
-  header: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    alignItems: 'center', 
-    paddingHorizontal: 20, 
+  container: { flex: 1 },
+  header: {
     height: 60,
-    backgroundColor: '#FFF'
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
   },
-  backBtn: { width: 40, height: 40, justifyContent: 'center' },
-  headerTitle: { fontSize: 20, fontWeight: '800', color: '#000' },
-  moreBtn: { width: 40, height: 40, alignItems: 'flex-end', justifyContent: 'center' },
+  headerTitle: { fontSize: 20, fontWeight: '800' },
+  clearText: { fontSize: 14, fontWeight: '600' },
   
   scrollContent: { padding: 20 },
   
-  summaryBox: { 
-    backgroundColor: '#F5F6FA', 
-    borderRadius: 25, 
-    padding: 25,
-    marginBottom: 30
-  },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
-  summaryLabel: { fontSize: 14, color: '#666', fontWeight: '500' },
-  summaryValue: { fontSize: 16, color: '#000', fontWeight: '700' },
-  totalRow: { borderTopWidth: 1, borderTopColor: '#EEE', paddingTop: 15, marginTop: 5 },
-  totalLabel: { fontSize: 18, color: '#000', fontWeight: '800' },
-  totalValue: { fontSize: 24, color: COLORS.primary, fontWeight: '800' },
-  
-  checkoutBtn: { 
-    backgroundColor: COLORS.primary, 
-    height: 55, 
-    borderRadius: 15, 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    marginTop: 20,
-    elevation: 4,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8
-  },
-  checkoutBtnText: { color: '#FFF', fontSize: 18, fontWeight: '700' },
-  
-  itemsSection: {},
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: '#000', marginBottom: 20 },
-  cartItem: { 
-    flexDirection: 'row', 
-    marginBottom: 20, 
-    backgroundColor: '#FFF', 
-    borderRadius: 20, 
-    padding: 15,
+  cartItem: {
+    flexDirection: 'row',
+    padding: 12,
+    borderRadius: 20,
+    marginBottom: 15,
     borderWidth: 1,
-    borderColor: '#F8F9FE'
+    alignItems: 'center',
   },
-  itemImg: { width: 80, height: 80, borderRadius: 15, backgroundColor: '#F8F9FE' },
+  itemImg: { width: 70, height: 70, borderRadius: 15, backgroundColor: '#F0F0F0' },
   itemInfo: { flex: 1, marginLeft: 15 },
-  itemName: { fontSize: 16, fontWeight: '700', color: '#000', marginBottom: 5 },
-  itemPrice: { fontSize: 15, fontWeight: '800', color: COLORS.primary, marginBottom: 12 },
+  itemName: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
+  itemCreator: { fontSize: 12, marginBottom: 6 },
+  itemPrice: { fontSize: 16, fontWeight: '800' },
+  removeBtn: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   
-  qtyRow: { flexDirection: 'row', alignItems: 'center' },
-  qtyBtn: { width: 32, height: 32, borderRadius: 8, backgroundColor: '#F5F6FA', alignItems: 'center', justifyContent: 'center' },
-  qtyBox: { marginHorizontal: 15 },
-  qtyText: { fontSize: 16, fontWeight: '700', color: '#000' },
-
-  emptyCart: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 80 },
-  emptyIconWrapper: { 
-    width: 120, 
-    height: 120, 
-    borderRadius: 60, 
-    backgroundColor: '#F5F6FA', 
+  summaryBox: { padding: 20, borderRadius: 25, borderWidth: 1, marginTop: 10 },
+  summaryTitle: { fontSize: 18, fontWeight: '800', marginBottom: 15 },
+  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
+  summaryLabel: { fontSize: 14, fontWeight: '500' },
+  summaryValue: { fontSize: 14, fontWeight: '700' },
+  divider: { height: 1, marginVertical: 15 },
+  totalLabel: { fontSize: 16, fontWeight: '800' },
+  totalValue: { fontSize: 20, fontWeight: '900' },
+  
+  footer: { padding: 20, borderTopWidth: 1 },
+  checkoutBtn: { 
+    height: 55, 
+    borderRadius: 16, 
+    flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'center',
-    marginBottom: 30
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5
   },
-  emptyTitle: { fontSize: 22, fontWeight: '800', color: '#000', marginBottom: 10 },
-  emptySub: { fontSize: 14, color: '#888', textAlign: 'center', paddingHorizontal: 40, lineHeight: 22, marginBottom: 40 },
-  shopBtn: { 
-    backgroundColor: '#000', 
-    paddingHorizontal: 30, 
-    height: 55, 
-    borderRadius: 15, 
-    alignItems: 'center', 
-    justifyContent: 'center' 
-  },
-  shopBtnText: { color: '#FFF', fontSize: 16, fontWeight: '700' }
+  checkoutText: { color: '#FFF', fontSize: 16, fontWeight: '800' },
+  
+  emptyContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40 },
+  emptyTitle: { fontSize: 22, fontWeight: '800', marginTop: 20, marginBottom: 10 },
+  emptySubtitle: { fontSize: 14, textAlign: 'center', lineHeight: 20, marginBottom: 30 },
+  shopBtn: { paddingHorizontal: 30, height: 50, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  shopBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' }
 });
 
 export default CartScreen;

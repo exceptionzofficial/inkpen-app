@@ -5,11 +5,13 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
+import { useWishlist } from '../../context/WishlistContext';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
 const CategoryDetailScreen = ({ route, navigation }) => {
   const { theme, isDark } = useTheme();
+  const { toggleWishlist, isInWishlist } = useWishlist();
   const { category } = route.params;
   const [selectedSub, setSelectedSub] = useState('all');
 
@@ -72,7 +74,19 @@ const CategoryDetailScreen = ({ route, navigation }) => {
               style={[styles.pCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               onPress={() => navigation.navigate('ProductDetail', { product: p })}
             >
-              <Image source={{ uri: p.image }} style={styles.pImg} />
+              <View>
+                <Image source={{ uri: p.image }} style={styles.pImg} />
+                <TouchableOpacity 
+                  style={styles.pHeart} 
+                  onPress={() => toggleWishlist(p)}
+                >
+                  <Icon 
+                    name={isInWishlist(p.id) ? "heart" : "heart-outline"} 
+                    size={16} 
+                    color={isInWishlist(p.id) ? "#E53935" : "#666"} 
+                  />
+                </TouchableOpacity>
+              </View>
               <View style={styles.pBody}>
                 <Text style={[styles.pName, { color: theme.textPrimary }]} numberOfLines={1}>{p.name}</Text>
                 <View style={styles.pFooter}>
@@ -148,11 +162,12 @@ const styles = StyleSheet.create({
   },
   pImg: { width: '100%', height: 140, resizeMode: 'cover' },
   pBody: { padding: 12 },
-  pName: { fontSize: 14, fontWeight: '700', color: '#333', marginBottom: 8 },
+  pName: { fontSize: 14, fontWeight: '700', marginBottom: 8 },
   pFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pPrice: { fontSize: 15, fontWeight: '800', color: COLORS.primary },
   pRating: { flexDirection: 'row', alignItems: 'center' },
-  pRatingText: { fontSize: 12, fontWeight: '700', color: '#000', marginLeft: 4 }
+  pRatingText: { fontSize: 12, fontWeight: '700', marginLeft: 4 },
+  pHeart: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(255,255,255,0.9)', padding: 6, borderRadius: 15 },
 });
 
 export default CategoryDetailScreen;

@@ -5,11 +5,13 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
+import { useCart } from '../../context/CartContext';
 import { COLORS } from '../../constants';
 import { PRODUCTS } from '../../data/mockData';
 
 const CategoriesScreen = ({ navigation }) => {
   const { theme, isDark } = useTheme();
+  const { cartItems } = useCart();
   const [search, setSearch] = useState('');
 
   const categories = [
@@ -37,9 +39,16 @@ const CategoriesScreen = ({ navigation }) => {
               style={[styles.searchInput, { color: theme.textPrimary }]}
             />
           </View>
-          <TouchableOpacity style={styles.bellBtn}>
-            <Icon name="bell-outline" size={26} color={theme.textPrimary} />
-            <View style={styles.bellBadge} />
+          <TouchableOpacity 
+            style={styles.bellBtn}
+            onPress={() => navigation.navigate('Cart')}
+          >
+            <Icon name="cart-outline" size={26} color={theme.textPrimary} />
+            {cartItems.length > 0 && (
+              <View style={[styles.bellBadge, { backgroundColor: theme.primary }]}>
+                <Text style={styles.badgeText}>{cartItems.length}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -54,6 +63,8 @@ const CategoriesScreen = ({ navigation }) => {
               onPress={() => {
                 if (cat.name === 'Apps') {
                   navigation.navigate('MobileAppCategories');
+                } else if (cat.name === 'Websites') {
+                  navigation.navigate('WebsiteCategories');
                 } else {
                   navigation.navigate('CategoryDetail', { category: cat });
                 }
@@ -73,7 +84,7 @@ const CategoriesScreen = ({ navigation }) => {
 
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Featured Products</Text>
-          <TouchableOpacity><Text style={styles.moreLink}>More {'>'}</Text></TouchableOpacity>
+          <TouchableOpacity><Text style={[styles.moreLink, { color: theme.textTertiary }]}>More {'>'}</Text></TouchableOpacity>
         </View>
 
         {/* Featured Products list */}
@@ -122,12 +133,20 @@ const styles = StyleSheet.create({
   bellBtn: { width: 45, height: 45, alignItems: 'flex-end', justifyContent: 'center' },
   bellBadge: {
     position: 'absolute',
-    top: 10,
-    right: 0,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    top: 5,
+    right: 5,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 2,
+  },
+  badgeText: {
+    color: '#FFF',
+    fontSize: 9,
+    fontWeight: '900',
   },
   searchSection: {
     flex: 1,
